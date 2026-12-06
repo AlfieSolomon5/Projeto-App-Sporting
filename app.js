@@ -533,9 +533,13 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
+// Carregamento inicial
 loadFixtures();
 loadLiveScores();
 loadRecentResults();
 loadStandings();
 
-setInterval(loadLiveScores, 60000);
+// Atualizações automáticas
+setInterval(loadLiveScores, 60000);       // Em direto: 1 minuto
+setInterval(loadFixtures, 300000);        // Próximos jogos: 5 minutos
+setInterval(loadRecentResults, 300000);   // Resultados: 5 minutos
