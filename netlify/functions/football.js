@@ -34,7 +34,12 @@ exports.handler = async function (event) {
     url = "https://api.datasportsapi.com/v2/livescores?sport=football";
 
   } else if (action === "standings") {
+    // Classificação da Liga Portugal
     url = "https://api.datasportsapi.com/v2/leagues/132903/standings?season=132930";
+
+  } else if (action === "champions") {
+    // Classificação da Liga dos Campeões
+    url = "https://api.datasportsapi.com/v2/leagues/4409/standings?season=73310";
 
   } else {
     return {
@@ -60,6 +65,7 @@ exports.handler = async function (event) {
       },
       body: JSON.stringify(data)
     };
+
   } catch (error) {
     return {
       statusCode: 502,
@@ -69,4 +75,5 @@ exports.handler = async function (event) {
     };
   }
 };
+
 
