@@ -16,18 +16,26 @@ exports.handler = async function (event) {
   if (action === "search") {
     const q = query.q || "Sporting";
     url = `https://api.datasportsapi.com/v2/search?q=${encodeURIComponent(q)}&type=team`;
+
   } else if (action === "fixtures") {
     const id = query.id;
+
     if (!id || !/^\d+$/.test(id)) {
       return {
         statusCode: 400,
         body: JSON.stringify({ error: "ID de equipa inválido." })
       };
     }
+
     const type = query.type === "recent" ? "recent" : "upcoming";
     url = `https://api.datasportsapi.com/v2/teams/${id}/fixtures?type=${type}`;
+
   } else if (action === "live") {
     url = "https://api.datasportsapi.com/v2/livescores?sport=football";
+
+  } else if (action === "standings") {
+    url = "https://api.datasportsapi.com/v2/leagues/132903/standings?season=132930";
+
   } else {
     return {
       statusCode: 400,
@@ -61,3 +69,4 @@ exports.handler = async function (event) {
     };
   }
 };
+
