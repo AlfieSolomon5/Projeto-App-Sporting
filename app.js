@@ -37,6 +37,7 @@ async function enableNotifications() {
   try {
     await navigator.serviceWorker.register("./sw.js");
     const permission = await Notification.requestPermission();
+
     message(permission === "granted"
       ? "Permissão concedida. Estamos a preparar os alertas."
       : "As notificações não foram autorizadas.");
@@ -98,9 +99,11 @@ async function loadFixtures() {
     const response = await fetch(
       `${API_URL}?action=fixtures&id=${SPORTING_ID}&type=upcoming`
     );
+
     if (!response.ok) throw new Error("Erro nos jogos");
 
     const result = await response.json();
+
     const fixtures = (result.data || [])
       .filter(f => f.sport === "football")
       .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
@@ -121,31 +124,52 @@ async function loadFixtures() {
           <span>${date.full}</span>
         </div>
         <div class="scoreline">
-          <div class="club"><div class="club-badge sporting">SCP</div><strong>${f.home?.name || "Casa"}</strong></div>
-          <div class="score"><strong>— : —</strong><small>${date.time}</small></div>
-          <div class="club"><div class="club-badge opponent">ADV</div><strong>${f.away?.name || "Visitante"}</strong></div>
+          <div class="club">
+            <div class="club-badge sporting">SCP</div>
+            <strong>${f.home?.name || "Casa"}</strong>
+          </div>
+          <div class="score">
+            <strong>— : —</strong>
+            <small>${date.time}</small>
+          </div>
+          <div class="club">
+            <div class="club-badge opponent">ADV</div>
+            <strong>${f.away?.name || "Visitante"}</strong>
+          </div>
         </div>
-        <div class="match-footer"><span>${date.full}</span><span class="status">Próximo jogo</span></div>
+        <div class="match-footer">
+          <span>${date.full}</span>
+          <span class="status">Próximo jogo</span>
+        </div>
       `;
     }
 
     const listCard = document.querySelector("#inicio .list-card");
+
     if (listCard) {
       listCard.innerHTML = "";
       upcoming.forEach(f => listCard.appendChild(createFixtureCard(f)));
-      if (!upcoming.length) listCard.textContent = "Não há próximos jogos disponíveis.";
+
+      if (!upcoming.length) {
+        listCard.textContent = "Não há próximos jogos disponíveis.";
+      }
     }
 
     const oldPanel = document.querySelector("#jogos .empty-state");
+
     if (oldPanel) {
       const container = document.createElement("div");
       container.className = "list-card";
+
       fixtures.forEach(f => container.appendChild(createFixtureCard(f)));
       oldPanel.replaceWith(container);
     }
 
     const note = document.querySelector(".demo-note");
-    if (note) note.innerHTML = '<span class="dot"></span> DADOS DE FUTEBOL · SPORTING CP';
+
+    if (note) {
+      note.innerHTML = '<span class="dot"></span> DADOS DE FUTEBOL · SPORTING CP';
+    }
 
   } catch (error) {
     console.error(error);
@@ -158,49 +182,113 @@ async function loadStandings() {
   if (!panel) return;
 
   try {
-    const response = await fetch(`${API_URL}?action=standings`);
-    if (!response.ok) throw new Error("Erro na classificação");
+    const [ligaResponse, championsResponse] = await Promise.all([
+      fetch(`${API_URL}?action=standings`),
+      fetch(`${API_URL}?action=champions`)
+    ]);
 
-    const result = await response.json();
-    const teams = result.data || [];
+    if (!ligaResponse.ok || !championsResponse.ok) {
+      throw new Error("Erro ao carregar classificações");
+    }
 
-    panel.innerHTML = `
-      <div class="section-heading">
-        <div><p class="eyebrow">LIGA PORTUGAL</p><h2>Classificação 2026/27</h2></div>
-      </div>
-      <div class="list-card" style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;text-align:center;font-size:13px">
-          <thead>
-            <tr>
-              <th style="padding:10px 4px">#</th>
-              <th style="text-align:left;padding:10px 4px">Clube</th>
-              <th>J</th><th>V</th><th>E</th><th>D</th><th>GM-GS</th><th>Pts</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${teams.map(team => {
-              const sporting = team.team?.id === SPORTING_ID;
-              return `
-                <tr style="font-weight:${sporting ? "bold" : "normal"};background:${sporting ? "#e4f4e9" : "transparent"};border-top:1px solid #ddd">
-                  <td style="padding:11px 4px">${team.position}</td>
-                  <td style="text-align:left;padding:11px 4px">${team.team?.name || "—"}</td>
-                  <td>${team.played ?? 0}</td>
-                  <td>${team.wins ?? 0}</td>
-                  <td>${team.draws ?? 0}</td>
-                  <td>${team.losses ?? 0}</td>
-                  <td>${team.scoresFor ?? 0}-${team.scoresAgainst ?? 0}</td>
-                  <td>${team.points ?? 0}</td>
-                </tr>
-              `;
-            }).join("")}
-          </tbody>
-        </table>
-      </div>
-      <p class="small-muted">J: Jogos · V: Vitórias · E: Empates · D: Derrotas · GM-GS: Golos marcados e sofridos · Pts: Pontos</p>
-    `;
+    const [ligaResult, championsResult] = await Promise.all([
+      ligaResponse.json(),
+      championsResponse.json()
+    ]);
+
+    const competitions = {
+      liga: {
+        name: "Liga Portugal",
+        teams: ligaResult.data || []
+      },
+      champions: {
+        name: "Champions League",
+        teams: championsResult.data || []
+      }
+    };
+
+    function renderTable(type) {
+      const competition = competitions[type];
+      const teams = competition.teams;
+
+      const buttons = `
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <button class="standings-filter ${type === "liga" ? "active" : ""}"
+            data-competition="liga">Liga Portugal</button>
+          <button class="standings-filter ${type === "champions" ? "active" : ""}"
+            data-competition="champions">Champions League</button>
+        </div>
+      `;
+
+      const table = teams.length ? `
+        <div class="list-card" style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;text-align:center;font-size:13px">
+            <thead>
+              <tr>
+                <th style="padding:10px 4px">#</th>
+                <th style="text-align:left;padding:10px 4px">Clube</th>
+                <th>J</th>
+                <th>V</th>
+                <th>E</th>
+                <th>D</th>
+                <th>GM-GS</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${teams.map(team => {
+                const sporting = team.team?.id === SPORTING_ID;
+
+                return `
+                  <tr style="
+                    font-weight:${sporting ? "bold" : "normal"};
+                    background:${sporting ? "#e4f4e9" : "transparent"};
+                    border-top:1px solid #ddd">
+                    <td style="padding:11px 4px">${team.position ?? "—"}</td>
+                    <td style="text-align:left;padding:11px 4px">
+                      ${team.team?.name || "—"}
+                    </td>
+                    <td>${team.played ?? 0}</td>
+                    <td>${team.wins ?? 0}</td>
+                    <td>${team.draws ?? 0}</td>
+                    <td>${team.losses ?? 0}</td>
+                    <td>${team.scoresFor ?? 0}-${team.scoresAgainst ?? 0}</td>
+                    <td>${team.points ?? 0}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : `<p>Não há classificação disponível neste momento.</p>`;
+
+      panel.innerHTML = `
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SPORTING CP</p>
+            <h2>${competition.name}</h2>
+          </div>
+        </div>
+        ${buttons}
+        ${table}
+        <p class="small-muted">
+          J: Jogos · V: Vitórias · E: Empates · D: Derrotas ·
+          GM-GS: Golos marcados e sofridos · Pts: Pontos
+        </p>
+      `;
+
+      panel.querySelectorAll(".standings-filter").forEach(button => {
+        button.addEventListener("click", () => {
+          renderTable(button.dataset.competition);
+        });
+      });
+    }
+
+    renderTable("liga");
+
   } catch (error) {
     console.error(error);
-    panel.innerHTML += "<p>Não foi possível carregar a classificação.</p>";
+    panel.innerHTML = "<p>Não foi possível carregar as classificações.</p>";
   }
 }
 
