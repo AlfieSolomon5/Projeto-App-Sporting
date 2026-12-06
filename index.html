@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#006b3f">
+  <meta name="description" content="Sporting CP — resultados, jogos, classificações e equipa.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Sporting CP</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="crest" aria-hidden="true">SCP</div>
+      <div><strong>SPORTING CP</strong><small>O nosso futebol</small></div>
+    </div>
+    <button class="icon-button" id="notifyBtn" aria-label="Ativar notificações" title="Ativar notificações">♧</button>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">ALMA LEONINA</p>
+        <h1>Vive o Sporting.</h1>
+        <p class="muted">Tudo sobre a equipa principal, num só lugar.</p>
+      </div>
+      <div class="lion-mark">🦁</div>
+    </section>
+
+    <div class="demo-note"><span class="dot"></span> PRÉ-VISUALIZAÇÃO · Dados demonstrativos</div>
+
+    <nav class="tabs" aria-label="Navegação principal">
+      <button class="tab active" data-tab="inicio">Início</button>
+      <button class="tab" data-tab="jogos">Jogos</button>
+      <button class="tab" data-tab="classificacao">Classificação</button>
+      <button class="tab" data-tab="equipa">Equipa</button>
+    </nav>
+
+    <section class="panel active" id="inicio">
+      <div class="section-heading"><div><p class="eyebrow">DESTAQUE</p><h2>Jogo em destaque</h2></div><span class="pill">Exemplo</span></div>
+      <article class="match-card">
+        <div class="match-meta"><span>LIGA PORTUGAL</span><span>Jornada demonstrativa</span></div>
+        <div class="scoreline">
+          <div class="club"><div class="club-badge sporting">SCP</div><strong>Sporting</strong></div>
+          <div class="score"><strong>— : —</strong><small>Próximo jogo</small></div>
+          <div class="club"><div class="club-badge opponent">ADV</div><strong>Adversário</strong></div>
+        </div>
+        <div class="match-footer"><span>Data e hora por confirmar</span><span class="status">A aguardar dados reais</span></div>
+      </article>
+
+      <div class="section-heading"><div><p class="eyebrow">AGENDA</p><h2>Próximos jogos</h2></div><button class="text-button" data-go="jogos">Ver todos →</button></div>
+      <div class="list-card">
+        <div class="fixture"><div class="datebox"><b>--</b><small>DATA</small></div><div class="fixture-info"><b>Sporting CP <span class="muted">vs</span> Adversário</b><small>Competição · Hora por confirmar</small></div><span class="arrow">›</span></div>
+        <div class="fixture"><div class="datebox"><b>--</b><small>DATA</small></div><div class="fixture-info"><b>Adversário <span class="muted">vs</span> Sporting CP</b><small>Competição · Hora por confirmar</small></div><span class="arrow">›</span></div>
+      </div>
+      <div class="section-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Acesso rápido</h2></div></div>
+      <div class="quick-grid">
+        <button class="quick-card" data-go="jogos"><span>⚽</span><b>Resultados</b><small>Jogos e marcadores</small></button>
+        <button class="quick-card" data-go="classificacao"><span>🏆</span><b>Classificações</b><small>Competições</small></button>
+        <button class="quick-card" data-go="equipa"><span>👕</span><b>Onze inicial</b><small>Equipa e suplentes</small></button>
+        <button class="quick-card" id="quickNotify"><span>🔔</span><b>Notificações</b><small>Alertas de jogo</small></button>
+      </div>
+    </section>
+
+    <section class="panel" id="jogos">
+      <div class="section-heading"><div><p class="eyebrow">TEMPORADA</p><h2>Jogos e resultados</h2></div></div>
+      <div class="filter-row"><button class="filter active">Todos</button><button class="filter">Próximos</button><button class="filter">Terminados</button></div>
+      <div class="empty-state"><div>⚽</div><h3>Calendário por ligar</h3><p>Esta área está preparada para mostrar resultados em direto, golos, cartões, substituições e próximos encontros quando ligarmos a fonte de dados.</p></div>
+    </section>
+
+    <section class="panel" id="classificacao">
+      <div class="section-heading"><div><p class="eyebrow">COMPETIÇÕES</p><h2>Classificações</h2></div></div>
+      <div class="competition-card"><div class="competition-icon">🇵🇹</div><div><b>Liga Portugal</b><small>Classificação completa</small></div><span class="pill">Por ligar</span></div>
+      <div class="competition-card"><div class="competition-icon">🏆</div><div><b>Taça de Portugal</b><small>Quadro e eliminatórias</small></div><span class="pill">Por ligar</span></div>
+      <div class="competition-card"><div class="competition-icon">🏆</div><div><b>Taça da Liga</b><small>Fase e resultados</small></div><span class="pill">Por ligar</span></div>
+      <div class="competition-card"><div class="competition-icon">🌍</div><div><b>Competição europeia</b><small>Fase, grupo e classificação</small></div><span class="pill">Por ligar</span></div>
+      <p class="small-muted">As competições apresentadas dependem da participação do Sporting na época em curso.</p>
+    </section>
+
+    <section class="panel" id="equipa">
+      <div class="section-heading"><div><p class="eyebrow">PLANTEL PRINCIPAL</p><h2>Onze inicial</h2></div></div>
+      <div class="empty-state"><div>👕</div><h3>Equipa do próximo jogo</h3><p>Quando a ficha oficial do encontro estiver disponível, mostramos aqui a formação, os titulares, os suplentes, o treinador e as substituições.</p></div>
+      <div class="lineup-placeholder"><div class="pitch-label">FORMAÇÃO TÁTICA</div><div class="pitch"><div class="center-circle"></div><div class="player-row"><i>—</i><i>—</i><i>—</i></div><div class="player-row"><i>—</i><i>—</i><i>—</i><i>—</i></div><div class="player-row"><i>—</i><i>—</i><i>—</i></div><div class="player-row"><i>—</i></div></div></div>
+    </section>
+  </main>
+
+  <footer><div class="footer-mark">SCP</div><b>SPORTING CP</b><small>Projeto independente de acompanhamento desportivo. Não é uma aplicação oficial do Sporting Clube de Portugal.</small></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

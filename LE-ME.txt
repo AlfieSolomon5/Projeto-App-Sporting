@@ -1,0 +1,25 @@
+# Sporting CP — primeira versão da Web App
+
+Esta é uma primeira pré-visualização responsiva, preparada como PWA para iPhone.
+
+## O que já está incluído
+- Interface em português, adaptada a telemóvel.
+- Separadores Início, Jogos, Classificação e Equipa.
+- Estrutura visual para próximos jogos, resultados, competições e onze inicial.
+- Manifesto PWA, ícones e service worker.
+- Pedido de permissão de notificações (a infraestrutura de envio ainda não está ligada).
+
+## Importante
+Os dados são demonstrativos/estruturais. Não há resultados reais, atualizações em direto nem notificações de golos nesta versão. Para isso é necessário:
+1. Escolher e contratar/usar um fornecedor de dados de futebol com cobertura das competições pretendidas.
+2. Criar um pequeno backend seguro para consultar a API sem expor chaves no navegador.
+3. Configurar um serviço de notificações push e respetivas chaves.
+4. Publicar o projeto num alojamento HTTPS.
+
+## Como experimentar
+A forma mais simples é publicar esta pasta num serviço de alojamento estático HTTPS, por exemplo Netlify ou Cloudflare Pages. Depois abre o endereço no Safari do iPhone, toca em Partilhar > Adicionar ao ecrã principal.
+
+Para testar localmente, serve a pasta através de um servidor HTTP local (o service worker requer localhost ou HTTPS).
+
+## Identidade
+Projeto independente de acompanhamento desportivo. Não é uma aplicação oficial do Sporting Clube de Portugal e não utiliza aqui qualquer feed oficial ou licenciado.
