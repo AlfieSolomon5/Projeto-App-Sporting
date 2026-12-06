@@ -205,8 +205,9 @@ async function loadLiveScores() {
 
     const sportingMatches = (result.data || []).filter(match =>
       match.sport === "football" &&
-      (match.home?.id === SPORTING_ID || match.away?.id === SPORTING_ID) &&
-      match.status?.type === "inprogress"
+      (Number(match.home?.id) === SPORTING_ID ||
+       Number(match.away?.id) === SPORTING_ID) &&
+      ["inprogress", "live"].includes(match.status?.type)
     );
 
     section.innerHTML = `
@@ -233,7 +234,9 @@ async function loadLiveScores() {
       const away = match.away?.name || "Visitante";
       const homeScore = match.homeScore?.current ?? 0;
       const awayScore = match.awayScore?.current ?? 0;
-      const statusText = match.status?.description || "Em direto";
+      const statusText = match.status?.phase === "break"
+        ? "Intervalo"
+        : match.status?.description || "Em direto";
 
       const homeRed = match.homeScore?.redCards ?? 0;
       const awayRed = match.awayScore?.redCards ?? 0;
@@ -276,14 +279,14 @@ async function loadLiveScores() {
       details.style.fontSize = "13px";
       details.textContent = `🔴 ${statusText}`;
 
+      card.append(competition, scoreline, details);
+
       if (homeRed || awayRed) {
         const cards = document.createElement("p");
         cards.style.textAlign = "center";
         cards.style.marginTop = "8px";
         cards.textContent = `Cartões vermelhos: ${home} ${homeRed} · ${away} ${awayRed}`;
-        card.append(competition, scoreline, details, cards);
-      } else {
-        card.append(competition, scoreline, details);
+        card.appendChild(cards);
       }
 
       section.appendChild(card);
@@ -292,6 +295,93 @@ async function loadLiveScores() {
   } catch (error) {
     console.error(error);
     section.textContent = "Não foi possível carregar os resultados em direto.";
+  }
+}
+
+async function loadRecentResults() {
+  const panel = document.getElementById("jogos");
+  if (!panel) return;
+
+  let section = document.getElementById("sporting-recent-section");
+
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "sporting-recent-section";
+    section.style.marginTop = "24px";
+    panel.appendChild(section);
+  }
+
+  try {
+    const response = await fetch(
+      `${API_URL}?action=fixtures&id=${SPORTING_ID}&type=recent`
+    );
+
+    if (!response.ok) throw new Error("Erro nos resultados");
+
+    const result = await response.json();
+
+    const matches = (result.data || [])
+      .filter(f =>
+        f.sport === "football" &&
+        f.status?.type === "finished"
+      )
+      .sort((a, b) => new Date(b.startTime) - new Date(a.startTime))
+      .slice(0, 5);
+
+    section.innerHTML = `
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">HISTÓRIA LEONINA</p>
+          <h2>Últimos resultados</h2>
+        </div>
+      </div>
+    `;
+
+    if (!matches.length) {
+      const empty = document.createElement("div");
+      empty.className = "list-card";
+      empty.style.padding = "16px";
+      empty.textContent = "Ainda não há resultados recentes disponíveis.";
+      section.appendChild(empty);
+      return;
+    }
+
+    matches.forEach(match => {
+      const date = formatDate(match.startTime);
+      const home = match.home?.name || "Casa";
+      const away = match.away?.name || "Visitante";
+      const homeScore = match.homeScore?.current ?? "—";
+      const awayScore = match.awayScore?.current ?? "—";
+
+      const card = document.createElement("article");
+      card.className = "fixture";
+
+      const datebox = document.createElement("div");
+      datebox.className = "datebox";
+      datebox.innerHTML = `<b>${date.day}</b><small>${date.month}</small>`;
+
+      const info = document.createElement("div");
+      info.className = "fixture-info";
+
+      const teams = document.createElement("b");
+      teams.textContent = `${home} ${homeScore} : ${awayScore} ${away}`;
+
+      const details = document.createElement("small");
+      details.textContent = match.league?.name || "Futebol";
+
+      info.append(teams, details);
+
+      const status = document.createElement("span");
+      status.className = "status";
+      status.textContent = "Final";
+
+      card.append(datebox, info, status);
+      section.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    section.textContent = "Não foi possível carregar os últimos resultados.";
   }
 }
 
@@ -345,17 +435,13 @@ async function loadStandings() {
               <tr>
                 <th style="padding:10px 4px">#</th>
                 <th style="text-align:left;padding:10px 4px">Clube</th>
-                <th>J</th>
-                <th>V</th>
-                <th>E</th>
-                <th>D</th>
-                <th>GM-GS</th>
-                <th>Pts</th>
+                <th>J</th><th>V</th><th>E</th><th>D</th>
+                <th>GM-GS</th><th>Pts</th>
               </tr>
             </thead>
             <tbody>
               ${teams.map(team => {
-                const sporting = team.team?.id === SPORTING_ID;
+                const sporting = Number(team.team?.id) === SPORTING_ID;
 
                 return `
                   <tr style="
@@ -424,6 +510,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 
 loadFixtures();
 loadLiveScores();
+loadRecentResults();
 loadStandings();
 
 setInterval(loadLiveScores, 60000);
