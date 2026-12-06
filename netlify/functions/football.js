@@ -1,3 +1,4 @@
+
 exports.handler = async function (event) {
   const apiKey = process.env.API_FOOTBALL_KEY;
 
@@ -10,7 +11,8 @@ exports.handler = async function (event) {
     };
   }
 
-  const type = event.queryStringParameters?.type || "fixtures";
+  const paramsRecebidos = event.queryStringParameters || {};
+  const type = paramsRecebidos.type || "fixtures";
 
   const endpoints = {
     fixtures: ["fixtures", ["date", "team", "league", "season", "next", "last"]],
@@ -29,13 +31,24 @@ exports.handler = async function (event) {
   const params = new URLSearchParams();
 
   for (const key of allowedParams) {
-    const value = event.queryStringParameters?.[key];
-    if (value) params.set(key, value);
+    const value = paramsRecebidos[key];
+    if (value !== undefined && value !== null && value !== "") {
+      params.set(key, String(value));
+    }
+  }
+
+  if ([...params].length === 0) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({
+        error: "Falta indicar pelo menos um parâmetro."
+      })
+    };
   }
 
   try {
     const response = await fetch(
-      `https://v3.football.api-sports.io/${endpoint}?${params}`,
+      `https://v3.football.api-sports.io/${endpoint}?${params.toString()}`,
       {
         headers: {
           "x-apisports-key": apiKey
