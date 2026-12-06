@@ -68,23 +68,21 @@ function formatDate(dateString) {
 }
 
 
+
 function createFixtureCard(fixture) {
   const home = fixture.home?.name || "Casa";
   const away = fixture.away?.name || "Visitante";
   const date = formatDate(fixture.startTime);
   const competition = fixture.league?.name || "Futebol";
 
-  function isSporting(team) {
-    const name = (team?.name || "").toLowerCase();
-    return String(team?.id) === "56761" ||
-      name === "sporting cp" ||
-      name === "sporting clube de portugal";
+  function isSporting(teamName) {
+    return teamName.toLowerCase().includes("sporting");
   }
 
-  function createBadge(team) {
+  function createBadge(teamName) {
     const badge = document.createElement("span");
     badge.className = "team-crest";
-    badge.textContent = isSporting(team) ? "SCP" : "ADV";
+    badge.textContent = isSporting(teamName) ? "SCP" : "ADV";
     return badge;
   }
 
@@ -102,9 +100,9 @@ function createFixtureCard(fixture) {
   teams.className = "fixture-teams";
 
   teams.append(
-    createBadge(fixture.home),
+    createBadge(home),
     document.createTextNode(` ${home} vs `),
-    createBadge(fixture.away),
+    createBadge(away),
     document.createTextNode(` ${away}`)
   );
 
@@ -120,6 +118,7 @@ function createFixtureCard(fixture) {
   card.append(datebox, info, status);
   return card;
 }
+
 
 
 async function loadFixtures() {
