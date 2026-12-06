@@ -12,6 +12,7 @@ exports.handler = async function (event) {
   }
 
   const paramsRecebidos = event.queryStringParameters || {};
+  console.log("QUERY RECEBIDA:", event.rawQuery);
   const type = paramsRecebidos.type || "fixtures";
 
   const endpoints = {
