@@ -539,9 +539,7 @@ document.querySelectorAll(".filter").forEach(button => {
 
       if (filter === "upcoming") {
         show = status === "— : —";
-      }
-
-      if (filter === "finished") {
+      } else if (filter === "finished") {
         show = status === "Final";
       }
 
