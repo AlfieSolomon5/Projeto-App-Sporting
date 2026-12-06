@@ -523,12 +523,32 @@ async function loadStandings() {
 
 document.querySelectorAll(".filter").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".filter").forEach(b =>
+      b.classList.remove("active")
+    );
+
     button.classList.add("active");
-    message("Os filtros serão ligados numa próxima atualização.");
+
+    const filter = button.dataset.filter;
+    const fixtures = document.querySelectorAll("#jogos .fixture");
+
+    fixtures.forEach(card => {
+      const status = card.querySelector(".status")?.textContent.trim();
+
+      let show = true;
+
+      if (filter === "upcoming") {
+        show = status === "— : —";
+      }
+
+      if (filter === "finished") {
+        show = status === "Final";
+      }
+
+      card.style.display = show ? "" : "none";
+    });
   });
 });
-
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
