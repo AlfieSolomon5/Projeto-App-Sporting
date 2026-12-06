@@ -1,25 +1,46 @@
 
-exports.handler = async function () {
+exports.handler = async function (event) {
   const apiKey = process.env.DATASPORTSAPI_API_KEY;
+  const query = event.queryStringParameters || {};
+  const action = query.action || "search";
 
   if (!apiKey) {
     return {
       statusCode: 500,
-      body: JSON.stringify({
-        error: "Chave DataSportsAPI não configurada."
-      })
+      body: JSON.stringify({ error: "Chave API não configurada." })
+    };
+  }
+
+  let url;
+
+  if (action === "search") {
+    const q = query.q || "Sporting";
+    url = `https://api.datasportsapi.com/v2/search?q=${encodeURIComponent(q)}&type=team`;
+  } else if (action === "fixtures") {
+    const id = query.id;
+    if (!id || !/^\d+$/.test(id)) {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ error: "ID de equipa inválido." })
+      };
+    }
+    const type = query.type === "recent" ? "recent" : "upcoming";
+    url = `https://api.datasportsapi.com/v2/teams/${id}/fixtures?type=${type}`;
+  } else if (action === "live") {
+    url = "https://api.datasportsapi.com/v2/livescores?sport=football";
+  } else {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ error: "Ação inválida." })
     };
   }
 
   try {
-    const response = await fetch(
-      "https://api.datasportsapi.com/v2/livescores?sport=football",
-      {
-        headers: {
-          Authorization: `Bearer ${apiKey}`
-        }
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`
       }
-    );
+    });
 
     const data = await response.json();
 
@@ -35,9 +56,8 @@ exports.handler = async function () {
     return {
       statusCode: 502,
       body: JSON.stringify({
-        error: "Não foi possível consultar os resultados."
+        error: "Erro ao consultar a DataSportsAPI."
       })
     };
   }
 };
-
