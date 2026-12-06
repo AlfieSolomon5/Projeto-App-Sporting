@@ -101,6 +101,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   overflow: hidden;
   box-shadow: 0 12px 30px #00000030;
 }
@@ -133,9 +134,20 @@ main {
   margin: 0;
 }
 
+/* LEÃO ESTILIZADO */
+
 .lion-mark {
-  font-size: 58px;
-  filter: drop-shadow(0 5px 8px #00000080);
+  display: block;
+  width: 100px;
+  height: 100px;
+  max-width: 29%;
+  object-fit: contain;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 4px 8px #00000066);
+  flex-shrink: 0;
 }
 
 .demo-note {
@@ -499,7 +511,7 @@ main {
   line-height: 1.5;
 }
 
-/* Classificações */
+/* CLASSIFICAÇÕES */
 
 #classificacao table {
   color: #eaf2ec;
@@ -520,7 +532,7 @@ main {
   color: white;
 }
 
-/* Campo de futebol */
+/* CAMPO DE FUTEBOL */
 
 .lineup-placeholder {
   padding: 14px;
@@ -655,5 +667,9 @@ footer small {
   .quick-grid {
     grid-template-columns: repeat(4, 1fr);
   }
-}
 
+  .lion-mark {
+    width: 120px;
+    height: 120px;
+  }
+}
