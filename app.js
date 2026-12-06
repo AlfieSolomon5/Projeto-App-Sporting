@@ -3,18 +3,12 @@ const tabs = [...document.querySelectorAll(".tab")];
 const panels = [...document.querySelectorAll(".panel")];
 
 function showTab(name) {
-  tabs.forEach(t =>
-    t.classList.toggle("active", t.dataset.tab === name)
-  );
-  panels.forEach(p =>
-    p.classList.toggle("active", p.id === name)
-  );
+  tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  panels.forEach(p => p.classList.toggle("active", p.id === name));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-tabs.forEach(t =>
-  t.addEventListener("click", () => showTab(t.dataset.tab))
-);
+tabs.forEach(t => t.addEventListener("click", () => showTab(t.dataset.tab)));
 
 document.querySelectorAll("[data-go]").forEach(b =>
   b.addEventListener("click", () => showTab(b.dataset.go))
@@ -43,66 +37,34 @@ async function enableNotifications() {
   try {
     await navigator.serviceWorker.register("./sw.js");
     const permission = await Notification.requestPermission();
-
-    if (permission === "granted") {
-      message("Permissão concedida. Estamos a preparar os alertas.");
-    } else {
-      message("As notificações não foram autorizadas.");
-    }
+    message(permission === "granted"
+      ? "Permissão concedida. Estamos a preparar os alertas."
+      : "As notificações não foram autorizadas.");
   } catch (e) {
     message("Não foi possível preparar as notificações.");
   }
 }
 
-document.getElementById("notifyBtn")
-  ?.addEventListener("click", enableNotifications);
-
-document.getElementById("quickNotify")
-  ?.addEventListener("click", enableNotifications);
+document.getElementById("notifyBtn")?.addEventListener("click", enableNotifications);
+document.getElementById("quickNotify")?.addEventListener("click", enableNotifications);
 
 const API_URL = "/.netlify/functions/football";
 const SPORTING_ID = 56761;
 
-let allFixtures = [];
-
 function formatDate(dateString) {
   const date = new Date(dateString);
+  const options = { timeZone: "Europe/Lisbon" };
 
   return {
-    day: new Intl.DateTimeFormat("pt-PT", {
-      day: "2-digit",
-      timeZone: "Europe/Lisbon"
-    }).format(date),
-
-    month: new Intl.DateTimeFormat("pt-PT", {
-      month: "short",
-      timeZone: "Europe/Lisbon"
-    }).format(date),
-
+    day: new Intl.DateTimeFormat("pt-PT", { ...options, day: "2-digit" }).format(date),
+    month: new Intl.DateTimeFormat("pt-PT", { ...options, month: "short" }).format(date),
     full: new Intl.DateTimeFormat("pt-PT", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-      timeZone: "Europe/Lisbon"
+      ...options, day: "2-digit", month: "long", year: "numeric"
     }).format(date),
-
     time: new Intl.DateTimeFormat("pt-PT", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Europe/Lisbon"
+      ...options, hour: "2-digit", minute: "2-digit"
     }).format(date)
   };
-}
-
-function fixtureStatus(fixture) {
-  const type = fixture.status?.type;
-
-  if (type === "inprogress" || type === "live") return "A decorrer";
-  if (type === "finished") return "Terminado";
-  if (type === "postponed") return "Adiado";
-  if (type === "canceled" || type === "cancelled") return "Cancelado";
-
-  return "Agendado";
 }
 
 function createFixtureCard(fixture) {
@@ -110,149 +72,143 @@ function createFixtureCard(fixture) {
   const away = fixture.away?.name || "Visitante";
   const date = formatDate(fixture.startTime);
   const competition = fixture.league?.name || "Futebol";
-
-  const status = fixtureStatus(fixture);
-  const started = ["inprogress", "live", "finished"].includes(
-    fixture.status?.type
-  );
+  const started = ["inprogress", "live", "finished"].includes(fixture.status?.type);
 
   const homeScore = fixture.homeScore?.current;
   const awayScore = fixture.awayScore?.current;
-
-  const score = started &&
-    homeScore !== null && homeScore !== undefined &&
-    awayScore !== null && awayScore !== undefined
-      ? `${homeScore} : ${awayScore}`
-      : "— : —";
+  const score = started && homeScore != null && awayScore != null
+    ? `${homeScore} : ${awayScore}`
+    : "— : —";
 
   const card = document.createElement("article");
   card.className = "fixture";
-
   card.innerHTML = `
-    <div class="datebox">
-      <b>${date.day}</b>
-      <small>${date.month}</small>
-    </div>
+    <div class="datebox"><b>${date.day}</b><small>${date.month}</small></div>
     <div class="fixture-info">
       <b>${home} <span class="muted">vs</span> ${away}</b>
       <small>${competition} · ${date.time}</small>
     </div>
     <span class="status">${score}</span>
   `;
-
   return card;
-}
-
-function renderHome(fixtures) {
-  const upcoming = fixtures
-    .filter(f => f.status?.type === "notstarted")
-    .slice(0, 2);
-
-  const matchCard = document.querySelector(".match-card");
-
-  if (matchCard && upcoming.length) {
-    const f = upcoming[0];
-    const date = formatDate(f.startTime);
-
-    matchCard.innerHTML = `
-      <div class="match-meta">
-        <span>${f.league?.name || "FUTEBOL"}</span>
-        <span>${date.full}</span>
-      </div>
-      <div class="scoreline">
-        <div class="club">
-          <div class="club-badge sporting">SCP</div>
-          <strong>${f.home?.name || "Casa"}</strong>
-        </div>
-        <div class="score">
-          <strong>— : —</strong>
-          <small>${date.time}</small>
-        </div>
-        <div class="club">
-          <div class="club-badge opponent">ADV</div>
-          <strong>${f.away?.name || "Visitante"}</strong>
-        </div>
-      </div>
-      <div class="match-footer">
-        <span>${date.full}</span>
-        <span class="status">Próximo jogo</span>
-      </div>
-    `;
-  }
-
-  const listCard = document.querySelector("#inicio .list-card");
-
-  if (listCard) {
-    listCard.innerHTML = "";
-
-    upcoming.forEach(f => {
-      listCard.appendChild(createFixtureCard(f));
-    });
-
-    if (!upcoming.length) {
-      listCard.textContent = "Não há próximos jogos disponíveis.";
-    }
-  }
-}
-
-function renderGames(fixtures) {
-  const panel = document.querySelector("#jogos .empty-state");
-
-  if (!panel) return;
-
-  const container = document.createElement("div");
-  container.className = "list-card";
-
-  fixtures.forEach(f => {
-    container.appendChild(createFixtureCard(f));
-  });
-
-  panel.replaceWith(container);
 }
 
 async function loadFixtures() {
   try {
-    message("A carregar os jogos do Sporting...");
-
     const response = await fetch(
       `${API_URL}?action=fixtures&id=${SPORTING_ID}&type=upcoming`
     );
-
-    if (!response.ok) {
-      throw new Error("Erro na resposta da API");
-    }
+    if (!response.ok) throw new Error("Erro nos jogos");
 
     const result = await response.json();
-
-    allFixtures = (result.data || [])
+    const fixtures = (result.data || [])
       .filter(f => f.sport === "football")
-      .sort((a, b) =>
-        new Date(a.startTime) - new Date(b.startTime)
-      );
+      .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
 
-    renderHome(allFixtures);
-    renderGames(allFixtures);
+    const upcoming = fixtures
+      .filter(f => f.status?.type === "notstarted")
+      .slice(0, 2);
 
-    const note = document.querySelector(".demo-note");
-    if (note) {
-      note.innerHTML =
-        '<span class="dot"></span> DADOS DE FUTEBOL · SPORTING CP';
+    const matchCard = document.querySelector(".match-card");
+
+    if (matchCard && upcoming.length) {
+      const f = upcoming[0];
+      const date = formatDate(f.startTime);
+
+      matchCard.innerHTML = `
+        <div class="match-meta">
+          <span>${f.league?.name || "FUTEBOL"}</span>
+          <span>${date.full}</span>
+        </div>
+        <div class="scoreline">
+          <div class="club"><div class="club-badge sporting">SCP</div><strong>${f.home?.name || "Casa"}</strong></div>
+          <div class="score"><strong>— : —</strong><small>${date.time}</small></div>
+          <div class="club"><div class="club-badge opponent">ADV</div><strong>${f.away?.name || "Visitante"}</strong></div>
+        </div>
+        <div class="match-footer"><span>${date.full}</span><span class="status">Próximo jogo</span></div>
+      `;
     }
 
-    message("Jogos do Sporting atualizados!");
+    const listCard = document.querySelector("#inicio .list-card");
+    if (listCard) {
+      listCard.innerHTML = "";
+      upcoming.forEach(f => listCard.appendChild(createFixtureCard(f)));
+      if (!upcoming.length) listCard.textContent = "Não há próximos jogos disponíveis.";
+    }
+
+    const oldPanel = document.querySelector("#jogos .empty-state");
+    if (oldPanel) {
+      const container = document.createElement("div");
+      container.className = "list-card";
+      fixtures.forEach(f => container.appendChild(createFixtureCard(f)));
+      oldPanel.replaceWith(container);
+    }
+
+    const note = document.querySelector(".demo-note");
+    if (note) note.innerHTML = '<span class="dot"></span> DADOS DE FUTEBOL · SPORTING CP';
+
   } catch (error) {
     console.error(error);
-    message("Não foi possível carregar os jogos. Tenta novamente mais tarde.");
+    message("Não foi possível carregar os jogos.");
+  }
+}
+
+async function loadStandings() {
+  const panel = document.getElementById("classificacao");
+  if (!panel) return;
+
+  try {
+    const response = await fetch(`${API_URL}?action=standings`);
+    if (!response.ok) throw new Error("Erro na classificação");
+
+    const result = await response.json();
+    const teams = result.data || [];
+
+    panel.innerHTML = `
+      <div class="section-heading">
+        <div><p class="eyebrow">LIGA PORTUGAL</p><h2>Classificação 2026/27</h2></div>
+      </div>
+      <div class="list-card" style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;text-align:center;font-size:13px">
+          <thead>
+            <tr>
+              <th style="padding:10px 4px">#</th>
+              <th style="text-align:left;padding:10px 4px">Clube</th>
+              <th>J</th><th>V</th><th>E</th><th>D</th><th>GM-GS</th><th>Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${teams.map(team => {
+              const sporting = team.team?.id === SPORTING_ID;
+              return `
+                <tr style="font-weight:${sporting ? "bold" : "normal"};background:${sporting ? "#e4f4e9" : "transparent"};border-top:1px solid #ddd">
+                  <td style="padding:11px 4px">${team.position}</td>
+                  <td style="text-align:left;padding:11px 4px">${team.team?.name || "—"}</td>
+                  <td>${team.played ?? 0}</td>
+                  <td>${team.wins ?? 0}</td>
+                  <td>${team.draws ?? 0}</td>
+                  <td>${team.losses ?? 0}</td>
+                  <td>${team.scoresFor ?? 0}-${team.scoresAgainst ?? 0}</td>
+                  <td>${team.points ?? 0}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+      <p class="small-muted">J: Jogos · V: Vitórias · E: Empates · D: Derrotas · GM-GS: Golos marcados e sofridos · Pts: Pontos</p>
+    `;
+  } catch (error) {
+    console.error(error);
+    panel.innerHTML += "<p>Não foi possível carregar a classificação.</p>";
   }
 }
 
 document.querySelectorAll(".filter").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".filter").forEach(b =>
-      b.classList.remove("active")
-    );
+    document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
     button.classList.add("active");
-    message("Os filtros serão ligados na próxima atualização.");
+    message("Os filtros serão ligados numa próxima atualização.");
   });
 });
 
@@ -261,4 +217,4 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 }
 
 loadFixtures();
-
+loadStandings();
