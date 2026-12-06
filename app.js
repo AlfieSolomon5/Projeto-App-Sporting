@@ -48,8 +48,7 @@ async function enableNotifications() {
 
 document.getElementById("notifyBtn")?.addEventListener("click", enableNotifications);
 document.getElementById("quickNotify")?.addEventListener("click", enableNotifications);
-
-const API_URL = "/.netlify/functions/football";
+const API_URL = "/api/football";
 const SPORTING_ID = 56761;
 
 function formatDate(dateString) {
