@@ -14,6 +14,7 @@ module.exports = async function handler(req, res) {
 
   if (action === "search") {
     const q = query.q || "Sporting";
+
     url = `https://api.datasportsapi.com/v2/search?q=${encodeURIComponent(q)}&type=team`;
 
   } else if (action === "fixtures") {
@@ -26,6 +27,7 @@ module.exports = async function handler(req, res) {
     }
 
     const type = query.type === "recent" ? "recent" : "upcoming";
+
     url = `https://api.datasportsapi.com/v2/teams/${id}/fixtures?type=${type}`;
 
   } else if (action === "live") {
@@ -60,4 +62,3 @@ module.exports = async function handler(req, res) {
     });
   }
 };
-um 
