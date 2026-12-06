@@ -48,6 +48,7 @@ async function enableNotifications() {
 
 document.getElementById("notifyBtn")?.addEventListener("click", enableNotifications);
 document.getElementById("quickNotify")?.addEventListener("click", enableNotifications);
+
 const API_URL = "/api/football";
 const SPORTING_ID = 56761;
 
@@ -67,24 +68,26 @@ function formatDate(dateString) {
   };
 }
 
+// Identifica exclusivamente o Sporting CP.
+function isSportingTeam(team) {
+  const teamId = Number(team?.id);
+  const teamName = (team?.name || "").trim().toLowerCase();
 
+  return teamId === SPORTING_ID ||
+    teamName === "sporting cp" ||
+    teamName === "sporting clube de portugal";
+}
+
+// Os emblemas SCP e ADV são utilizados apenas no Jogo em Destaque.
+function getFeaturedBadge(team) {
+  return isSportingTeam(team) ? "SCP" : "ADV";
+}
 
 function createFixtureCard(fixture) {
   const home = fixture.home?.name || "Casa";
   const away = fixture.away?.name || "Visitante";
   const date = formatDate(fixture.startTime);
   const competition = fixture.league?.name || "Futebol";
-
-  function isSporting(teamName) {
-    return teamName.toLowerCase().includes("sporting");
-  }
-
-  function createBadge(teamName) {
-    const badge = document.createElement("span");
-    badge.className = "team-crest";
-    badge.textContent = isSporting(teamName) ? "SCP" : "ADV";
-    return badge;
-  }
 
   const card = document.createElement("article");
   card.className = "fixture";
@@ -97,14 +100,7 @@ function createFixtureCard(fixture) {
   info.className = "fixture-info";
 
   const teams = document.createElement("b");
-  teams.className = "fixture-teams";
-
-  teams.append(
-    createBadge(home),
-    document.createTextNode(` ${home} vs `),
-    createBadge(away),
-    document.createTextNode(` ${away}`)
-  );
+  teams.textContent = `${home} vs ${away}`;
 
   const details = document.createElement("small");
   details.textContent = `${competition} · ${date.time}`;
@@ -118,8 +114,6 @@ function createFixtureCard(fixture) {
   card.append(datebox, info, status);
   return card;
 }
-
-
 
 async function loadFixtures() {
   try {
@@ -145,25 +139,35 @@ async function loadFixtures() {
       const f = upcoming[0];
       const date = formatDate(f.startTime);
 
+      const homeBadge = getFeaturedBadge(f.home);
+      const awayBadge = getFeaturedBadge(f.away);
+
+      const homeClass = isSportingTeam(f.home) ? "sporting" : "opponent";
+      const awayClass = isSportingTeam(f.away) ? "sporting" : "opponent";
+
       matchCard.innerHTML = `
         <div class="match-meta">
           <span>${f.league?.name || "FUTEBOL"}</span>
           <span>${date.full}</span>
         </div>
+
         <div class="scoreline">
           <div class="club">
-            <div class="club-badge sporting">SCP</div>
+            <div class="club-badge ${homeClass}">${homeBadge}</div>
             <strong>${f.home?.name || "Casa"}</strong>
           </div>
+
           <div class="score">
             <strong>— : —</strong>
             <small>${date.time}</small>
           </div>
+
           <div class="club">
-            <div class="club-badge opponent">ADV</div>
+            <div class="club-badge ${awayClass}">${awayBadge}</div>
             <strong>${f.away?.name || "Visitante"}</strong>
           </div>
         </div>
+
         <div class="match-footer">
           <span>${date.full}</span>
           <span class="status">Próximo jogo</span>
