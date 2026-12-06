@@ -73,24 +73,30 @@ function createFixtureCard(fixture) {
   const away = fixture.away?.name || "Visitante";
   const date = formatDate(fixture.startTime);
   const competition = fixture.league?.name || "Futebol";
-  const started = ["inprogress", "live", "finished"].includes(fixture.status?.type);
-
-  const homeScore = fixture.homeScore?.current;
-  const awayScore = fixture.awayScore?.current;
-  const score = started && homeScore != null && awayScore != null
-    ? `${homeScore} : ${awayScore}`
-    : "— : —";
 
   const card = document.createElement("article");
   card.className = "fixture";
-  card.innerHTML = `
-    <div class="datebox"><b>${date.day}</b><small>${date.month}</small></div>
-    <div class="fixture-info">
-      <b>${home} <span class="muted">vs</span> ${away}</b>
-      <small>${competition} · ${date.time}</small>
-    </div>
-    <span class="status">${score}</span>
-  `;
+
+  const datebox = document.createElement("div");
+  datebox.className = "datebox";
+  datebox.innerHTML = `<b>${date.day}</b><small>${date.month}</small>`;
+
+  const info = document.createElement("div");
+  info.className = "fixture-info";
+
+  const teams = document.createElement("b");
+  teams.textContent = `${home} vs ${away}`;
+
+  const details = document.createElement("small");
+  details.textContent = `${competition} · ${date.time}`;
+
+  info.append(teams, details);
+
+  const status = document.createElement("span");
+  status.className = "status";
+  status.textContent = "— : —";
+
+  card.append(datebox, info, status);
   return card;
 }
 
@@ -174,6 +180,118 @@ async function loadFixtures() {
   } catch (error) {
     console.error(error);
     message("Não foi possível carregar os jogos.");
+  }
+}
+
+async function loadLiveScores() {
+  const panel = document.getElementById("jogos");
+  if (!panel) return;
+
+  let section = document.getElementById("sporting-live-section");
+
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "sporting-live-section";
+    section.style.marginBottom = "20px";
+    panel.prepend(section);
+  }
+
+  try {
+    const response = await fetch(`${API_URL}?action=live`);
+
+    if (!response.ok) throw new Error("Erro nos resultados em direto");
+
+    const result = await response.json();
+
+    const sportingMatches = (result.data || []).filter(match =>
+      match.sport === "football" &&
+      (match.home?.id === SPORTING_ID || match.away?.id === SPORTING_ID) &&
+      match.status?.type === "inprogress"
+    );
+
+    section.innerHTML = `
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ACOMPANHA OS LEÕES</p>
+          <h2>Sporting em direto</h2>
+        </div>
+        <span class="status">AO VIVO</span>
+      </div>
+    `;
+
+    if (!sportingMatches.length) {
+      const empty = document.createElement("div");
+      empty.className = "list-card";
+      empty.style.padding = "18px";
+      empty.textContent = "O Sporting não está a disputar nenhum jogo neste momento.";
+      section.appendChild(empty);
+      return;
+    }
+
+    sportingMatches.forEach(match => {
+      const home = match.home?.name || "Casa";
+      const away = match.away?.name || "Visitante";
+      const homeScore = match.homeScore?.current ?? 0;
+      const awayScore = match.awayScore?.current ?? 0;
+      const statusText = match.status?.description || "Em direto";
+
+      const homeRed = match.homeScore?.redCards ?? 0;
+      const awayRed = match.awayScore?.redCards ?? 0;
+
+      const card = document.createElement("article");
+      card.className = "list-card";
+      card.style.padding = "18px";
+      card.style.marginBottom = "12px";
+
+      const competition = document.createElement("p");
+      competition.className = "eyebrow";
+      competition.textContent = match.league?.name || "Futebol";
+
+      const scoreline = document.createElement("div");
+      scoreline.style.display = "flex";
+      scoreline.style.alignItems = "center";
+      scoreline.style.justifyContent = "space-between";
+      scoreline.style.gap = "8px";
+      scoreline.style.margin = "14px 0";
+
+      const homeName = document.createElement("strong");
+      homeName.textContent = home;
+      homeName.style.flex = "1";
+      homeName.style.textAlign = "center";
+
+      const score = document.createElement("strong");
+      score.textContent = `${homeScore} : ${awayScore}`;
+      score.style.fontSize = "24px";
+      score.style.whiteSpace = "nowrap";
+
+      const awayName = document.createElement("strong");
+      awayName.textContent = away;
+      awayName.style.flex = "1";
+      awayName.style.textAlign = "center";
+
+      scoreline.append(homeName, score, awayName);
+
+      const details = document.createElement("div");
+      details.style.textAlign = "center";
+      details.style.fontSize = "13px";
+      details.textContent = `🔴 ${statusText}`;
+
+      if (homeRed || awayRed) {
+        const cards = document.createElement("p");
+        cards.style.textAlign = "center";
+        cards.style.marginTop = "8px";
+        cards.textContent = `Cartões vermelhos: ${home} ${homeRed} · ${away} ${awayRed}`;
+        card.append(competition, scoreline, details, cards);
+      } else {
+        card.append(competition, scoreline, details);
+      }
+
+      section.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    section.textContent = "Não foi possível carregar os resultados em direto.";
   }
 }
 
@@ -305,4 +423,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 }
 
 loadFixtures();
+loadLiveScores();
 loadStandings();
+
+setInterval(loadLiveScores, 60000);
