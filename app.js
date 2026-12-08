@@ -50,6 +50,7 @@ document.getElementById("notifyBtn")?.addEventListener("click", enableNotificati
 document.getElementById("quickNotify")?.addEventListener("click", enableNotifications);
 
 const API_URL = "/api/football";
+const VAPID_PUBLIC_KEY = "BLC3Xrmyw_8qJEfnhy2kHDR6"
 const SPORTING_ID = 56761;
 
 function formatDate(dateString) {
