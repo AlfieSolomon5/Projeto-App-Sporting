@@ -23,28 +23,72 @@ function message(text) {
   setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
+
 async function enableNotifications() {
-  if (!("Notification" in window)) {
-    message("Este navegador não suporta notificações.");
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+    message("Este dispositivo não suporta notificações push.");
     return;
   }
 
-  if (!("serviceWorker" in navigator)) {
-    message("As notificações precisam de um navegador compatível.");
+  if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY.includes("COLA_AQUI")) {
+    message("A chave pública VAPID não está configurada.");
     return;
   }
 
   try {
-    await navigator.serviceWorker.register("./sw.js");
     const permission = await Notification.requestPermission();
 
-    message(permission === "granted"
-      ? "Permissão concedida. Estamos a preparar os alertas."
-      : "As notificações não foram autorizadas.");
-  } catch (e) {
-    message("Não foi possível preparar as notificações.");
+    if (permission !== "granted") {
+      message("As notificações não foram autorizadas.");
+      return;
+    }
+
+    await navigator.serviceWorker.register("./sw.js");
+
+    const registration = await navigator.serviceWorker.ready;
+
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      const padding = "=".repeat((4 - VAPID_PUBLIC_KEY.length % 4) % 4);
+      const base64 = (VAPID_PUBLIC_KEY + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+      const rawKey = atob(base64);
+      const applicationServerKey = Uint8Array.from(
+        rawKey,
+        char => char.charCodeAt(0)
+      );
+
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey
+      });
+    }
+
+    const response = await fetch("/api/subscribe", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        subscription: subscription.toJSON()
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Não foi possível guardar a subscrição.");
+    }
+
+    message("Notificações ativadas! 🦁");
+
+  } catch (error) {
+    console.error("Erro nas notificações:", error);
+    message("Não foi possível ativar as notificações.");
   }
 }
+
 
 document.getElementById("notifyBtn")?.addEventListener("click", enableNotifications);
 document.getElementById("quickNotify")?.addEventListener("click", enableNotifications);
