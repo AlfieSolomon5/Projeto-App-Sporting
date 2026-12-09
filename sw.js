@@ -1,5 +1,5 @@
 
-const CACHE = "sporting-cp-v1";
+const CACHE = "sporting-cp-v2";
 
 const ASSETS = [
   "./",
