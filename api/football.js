@@ -9,12 +9,13 @@ const COMPETITIONS = {
 const SPORTING_ID = 56761;
 
 function isSporting(team) {
-  const name = (team?.name || "").toLowerCase();
-  const shortName = (team?.shortName || "").toLowerCase();
+  const name = (team?.name || "").trim().toLowerCase();
+  const shortName = (team?.shortName || "").trim().toLowerCase();
 
   return (
-    name.includes("sporting") ||
-    shortName.includes("sporting")
+    name === "sporting clube de portugal" ||
+    name === "sporting cp" ||
+    shortName === "sporting cp"
   );
 }
 
