@@ -28,6 +28,7 @@ const SPORTING_ID = 56761;
 
 // Chave pública VAPID atual
 const VAPID_PUBLIC_KEY = "BKHy65BA5TCAVXJYw2EOPbNY0jfOkyFe25ifUleLe-RXZ6jobdOcernZVeKBZmq99I-sKRoqXNdr23kq7XQctnM";
+console.log("VERSÃO NOVA DO SPORTING CP");
 
 async function enableNotifications() {
 
