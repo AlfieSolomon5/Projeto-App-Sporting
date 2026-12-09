@@ -30,7 +30,7 @@ async function enableNotifications() {
     return;
   }
 
-  const VAPID_PUBLIC_KEY = "BAHQwWD684K5hiU3AjtiXRE0_kW_e6JNofMly5oFuqSyaLbbRQ3O4R_Z9z5GccqfHcx75cPMH3UFnW1b9l0nv0A";
+  const VAPID_PUBLIC_KEY = "BKHy65BA5TCAVXJYw2EOPbNY0jfOkyFe25ifUleLe-RXZ6jobdOcernZVeKBZmq99I-sKRoqXNdr23kq7XQctnM";
 
   try {
     const permission = await Notification.requestPermission();
