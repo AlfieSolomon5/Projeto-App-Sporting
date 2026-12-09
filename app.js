@@ -23,6 +23,11 @@ function message(text) {
   setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
+const API_URL = "/api/football";
+const SPORTING_ID = 56761;
+
+// Chave pública VAPID atual
+const VAPID_PUBLIC_KEY = "BKHy65BA5TCAVXJYw2EOPbNY0jfOkyFe25ifUleLe-RXZ6jobdOcernZVeKBZmq99I-sKRoqXNdr23kq7XQctnM";
 
 async function enableNotifications() {
   if (!("Notification" in window) || !("serviceWorker" in navigator)) {
@@ -30,10 +35,9 @@ async function enableNotifications() {
     return;
   }
 
-  const VAPID_PUBLIC_KEY = "BKHy65BA5TCAVXJYw2EOPbNY0jfOkyFe25ifUleLe-RXZ6jobdOcernZVeKBZmq99I-sKRoqXNdr23kq7XQctnM";
-
   try {
     const permission = await Notification.requestPermission();
+
     if (permission !== "granted") {
       message("As notificações não foram autorizadas.");
       return;
@@ -47,11 +51,13 @@ async function enableNotifications() {
 
     if (!subscription) {
       const padding = "=".repeat((4 - VAPID_PUBLIC_KEY.length % 4) % 4);
+
       const base64 = (VAPID_PUBLIC_KEY + padding)
         .replace(/-/g, "+")
         .replace(/_/g, "/");
 
       const rawKey = atob(base64);
+
       const applicationServerKey = Uint8Array.from(
         rawKey,
         char => char.charCodeAt(0)
@@ -85,13 +91,8 @@ async function enableNotifications() {
   }
 }
 
-
 document.getElementById("notifyBtn")?.addEventListener("click", enableNotifications);
 document.getElementById("quickNotify")?.addEventListener("click", enableNotifications);
-
-const API_URL = "/api/football";
-const VAPID_PUBLIC_KEY = "BLC3Xrmyw_8qJEfnhy2kHDR6"
-const SPORTING_ID = 56761;
 
 function formatDate(dateString) {
   const date = new Date(dateString);
@@ -588,8 +589,11 @@ document.querySelectorAll(".filter").forEach(button => {
     });
   });
 });
+
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  navigator.serviceWorker.register("./sw.js").catch(error => {
+    console.error("Erro ao registar Service Worker:", error);
+  });
 }
 
 // Carregamento inicial
@@ -599,6 +603,6 @@ loadRecentResults();
 loadStandings();
 
 // Atualizações automáticas
-setInterval(loadLiveScores, 60000);       // Em direto: 1 minuto
-setInterval(loadFixtures, 300000);        // Próximos jogos: 5 minutos
-setInterval(loadRecentResults, 300000);   // Resultados: 5 minutos
+setInterval(loadLiveScores, 60000);
+setInterval(loadFixtures, 300000);
+setInterval(loadRecentResults, 300000);
