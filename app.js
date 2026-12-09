@@ -31,11 +31,9 @@ async function enableNotifications() {
   }
 
   const VAPID_PUBLIC_KEY = "BAHQwWD684K5hiU3AjtiXRE0_kW_e6JNofMly5oFuqSyaLbbRQ3O4R_Z9z5GccqfHcx75cPMH3UFnW1b9l0nv0A";
-  }
 
   try {
     const permission = await Notification.requestPermission();
-
     if (permission !== "granted") {
       message("As notificações não foram autorizadas.");
       return;
