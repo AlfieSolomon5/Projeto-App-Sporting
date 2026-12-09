@@ -30,9 +30,7 @@ async function enableNotifications() {
     return;
   }
 
-  if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY.includes("COLA_AQUI")) {
-    message("A chave pública VAPID não está configurada.");
-    return;
+  const VAPID_PUBLIC_KEY = "BAHQwWD684K5hiU3AjtiXRE0_kW_e6JNofMly5oFuqSyaLbbRQ3O4R_Z9z5GccqfHcx75cPMH3UFnW1b9l0nv0A";
   }
 
   try {
