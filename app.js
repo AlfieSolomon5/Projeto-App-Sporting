@@ -30,6 +30,7 @@ const SPORTING_ID = 56761;
 const VAPID_PUBLIC_KEY = "BKHy65BA5TCAVXJYw2EOPbNY0jfOkyFe25ifUleLe-RXZ6jobdOcernZVeKBZmq99I-sKRoqXNdr23kq7XQctnM";
 
 async function enableNotifications() {
+  alert("O botão das notificações está a funcionar!");
   if (!("Notification" in window) || !("serviceWorker" in navigator)) {
     message("Este dispositivo não suporta notificações push.");
     return;
