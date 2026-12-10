@@ -170,8 +170,11 @@ module.exports = async function handler(req, res) {
   try {
     const { action, type } = req.query;
 
-    if (action === "live") {
-      return res.status(200).json({ data: [] });
+        if (action === "live") {
+      res.setHeader("Cache-Control", "s-maxage=60");
+      const matches = await getFixtures("upcoming");
+      const data = matches.filter(m => m.status.type === "inprogress");
+      return res.status(200).json({ data });
     }
 
     if (action === "fixtures") {
