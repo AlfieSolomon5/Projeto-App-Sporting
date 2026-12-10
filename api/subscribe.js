@@ -1,3 +1,4 @@
+
 const { neon } = require("@neondatabase/serverless");
 
 module.exports = async function handler(req, res) {
@@ -17,6 +18,10 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    if (!process.env.DATABASE_URL) {
+      throw new Error("A variável DATABASE_URL não está configurada.");
+    }
+
     const sql = neon(process.env.DATABASE_URL);
 
     await sql`
@@ -34,7 +39,8 @@ module.exports = async function handler(req, res) {
     console.error("Erro ao guardar subscrição:", error);
 
     return res.status(500).json({
-      error: "Não foi possível guardar a subscrição."
+      error: "Erro ao guardar subscrição.",
+      details: error.message
     });
   }
 };
