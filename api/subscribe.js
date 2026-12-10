@@ -45,7 +45,7 @@ module.exports = async function handler(req, res) {
     console.error("Erro ao guardar subscrição:", error);
 
     return res.status(500).json({
-      error: "Erro ao guardar subscrição.",
+            error: "Erro ao guardar subscrição: " + error.message,
       details: error.message
     });
   }
