@@ -1,5 +1,5 @@
 
-const CACHE = "sporting-cp-v3";
+const CACHE = "sporting-cp-v4";
 
 const ASSETS = [
   "./",
@@ -12,61 +12,89 @@ const ASSETS = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(ASSETS))
+    (async () => {
+      const cache = await caches.open(CACHE);
+
+      await Promise.all(
+        ASSETS.map(async asset => {
+          try {
+            await cache.add(asset);
+          } catch (error) {
+            console.warn("Não foi possível guardar:", asset, error);
+          }
+        })
+      );
+
+      await self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    Promise.all([
-      caches.keys().then(keys =>
-        Promise.all(
-          keys.filter(key => key !== CACHE).map(key => caches.delete(key))
-        )
-      ),
-      self.clients.claim()
-    ])
+    (async () => {
+      const keys = await caches.keys();
+
+      await Promise.all(
+        keys
+          .filter(key => key.startsWith("sporting-cp-") && key !== CACHE)
+          .map(key => caches.delete(key))
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method === "GET") {
-    event.respondWith(
-      caches.match(event.request).then(hit => hit || fetch(event.request))
-    );
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (request.method !== "GET") return;
+
+  // Nunca guardar pedidos à API em cache.
+  if (url.pathname.startsWith("/api/")) {
+    event.respondWith(fetch(request));
+    return;
   }
+
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(request).catch(async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+
+      return new Response("Sem ligação à Internet.", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
+    })
+  );
 });
 
-// Receber notificações push
 self.addEventListener("push", event => {
   let data = {};
 
   try {
     data = event.data ? event.data.json() : {};
   } catch (error) {
-    data = {
-      body: event.data ? event.data.text() : ""
-    };
+    data = { body: event.data ? event.data.text() : "" };
   }
 
-  const title = data.title || "Sporting CP 🦁";
-
-  const options = {
-    body: data.body || "Há novidades dos Leões!",
-    icon: "./icon.svg",
-    badge: "./icon.svg",
-    data: {
-      url: data.url || "./"
-    }
-  };
-
   event.waitUntil(
-    self.registration.showNotification(title, options)
+    self.registration.showNotification(
+      data.title || "Sporting CP 🦁",
+      {
+        body: data.body || "Há novidades dos Leões!",
+        icon: "./icon.svg",
+        badge: "./icon.svg",
+        data: { url: data.url || "./" }
+      }
+    )
   );
 });
 
-// Abrir a aplicação ao tocar na notificação
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
@@ -76,9 +104,7 @@ self.addEventListener("notificationclick", event => {
       includeUncontrolled: true
     }).then(windowClients => {
       for (const client of windowClients) {
-        if ("focus" in client) {
-          return client.focus();
-        }
+        if ("focus" in client) return client.focus();
       }
 
       return clients.openWindow(event.notification.data.url);
