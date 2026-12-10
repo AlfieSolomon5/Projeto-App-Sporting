@@ -23,6 +23,12 @@ module.exports = async function handler(req, res) {
     }
 
     const sql = neon(process.env.DATABASE_URL);
+        await sql`
+      CREATE TABLE IF NOT EXISTS push_subscriptions (
+        endpoint TEXT PRIMARY KEY,
+        subscription JSONB NOT NULL
+      )
+    `;
 
     await sql`
       INSERT INTO push_subscriptions (endpoint, subscription)
