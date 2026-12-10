@@ -31,28 +31,55 @@ const VAPID_PUBLIC_KEY = "BKHy65BA5TCAVXJYw2EOPbNY0jfOkyFe25ifUleLe-RXZ6jobdOcer
 console.log("VERSÃO NOVA DO SPORTING CP");
 
 async function enableNotifications() {
+  let status = document.getElementById("notificationStatus");
 
-  if (!("Notification" in window) || !("serviceWorker" in navigator)) {
-    message("Este dispositivo não suporta notificações push.");
-    return;
+  if (!status) {
+    status = document.createElement("div");
+    status.id = "notificationStatus";
+    status.style.cssText =
+      "position:fixed;top:15px;left:5%;width:90%;box-sizing:border-box;z-index:99999;background:#14532d;color:white;padding:16px;border-radius:12px;text-align:center;font-size:15px;";
+    document.body.prepend(status);
+  }
+
+  function showStatus(text) {
+    status.textContent = text;
+    status.style.display = "block";
   }
 
   try {
-    const permission = await Notification.requestPermission();
+    showStatus("A verificar o suporte a notificações...");
 
-    if (permission !== "granted") {
-      message("As notificações não foram autorizadas.");
-      return;
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+      throw new Error("Este dispositivo não suporta notificações push.");
     }
 
-    await navigator.serviceWorker.register("./sw.js");
+    showStatus("A verificar autorização das notificações...");
 
+    let permission = Notification.permission;
+
+    if (permission === "default") {
+      permission = await Notification.requestPermission();
+    }
+
+    if (permission !== "granted") {
+      throw new Error("As notificações não estão autorizadas.");
+    }
+
+    showStatus("A preparar o serviço de notificações...");
+
+    await navigator.serviceWorker.register("./sw.js");
     const registration = await navigator.serviceWorker.ready;
 
-    let subscription = await registration.pushManager.getSubscription();
+    showStatus("A verificar a subscrição push...");
+
+    let subscription =
+      await registration.pushManager.getSubscription();
 
     if (!subscription) {
-      const padding = "=".repeat((4 - VAPID_PUBLIC_KEY.length % 4) % 4);
+      showStatus("A criar uma nova subscrição...");
+
+      const padding =
+        "=".repeat((4 - VAPID_PUBLIC_KEY.length % 4) % 4);
 
       const base64 = (VAPID_PUBLIC_KEY + padding)
         .replace(/-/g, "+")
@@ -71,6 +98,8 @@ async function enableNotifications() {
       });
     }
 
+    showStatus("A guardar a subscrição na base de dados...");
+
     const response = await fetch("/api/subscribe", {
       method: "POST",
       headers: {
@@ -82,14 +111,17 @@ async function enableNotifications() {
     });
 
     if (!response.ok) {
-      throw new Error("Não foi possível guardar a subscrição.");
+      const result = await response.json().catch(() => ({}));
+      throw new Error(
+        result.error || `Erro ao guardar a subscrição (${response.status}).`
+      );
     }
 
-    message("Notificações ativadas! 🦁");
+    showStatus("Notificações ativadas com sucesso! 🦁💚");
 
   } catch (error) {
     console.error("Erro nas notificações:", error);
-    message("Não foi possível ativar as notificações.");
+    showStatus("Erro nas notificações: " + error.message);
   }
 }
 
