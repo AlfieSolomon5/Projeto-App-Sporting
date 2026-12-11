@@ -18,11 +18,13 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (!process.env.DATABASE_URL) {
-      throw new Error("A variável DATABASE_URL não está configurada.");
+        const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+
+    if (!dbUrl) {
+      throw new Error("Sem ligação à base de dados (" + process.env.VERCEL_ENV + ")");
     }
 
-    const sql = neon(process.env.DATABASE_URL);
+    const sql = neon(dbUrl);
         await sql`
       CREATE TABLE IF NOT EXISTS push_subscriptions (
         endpoint TEXT PRIMARY KEY,
