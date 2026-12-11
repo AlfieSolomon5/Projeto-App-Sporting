@@ -60,7 +60,7 @@ module.exports = async function handler(req, res) {
       process.env.VAPID_PUBLIC_KEY,
       process.env.VAPID_PRIVATE_KEY
     );
-    const sql = neon(process.env.DATABASE_URL);
+        const sql = neon(process.env.DATABASE_URL || process.env.POSTGRES_URL);
 
     if (req.query.test) {
       const result = await sendAll(sql, "Sporting CP 🦁", "Notificação de teste!");
