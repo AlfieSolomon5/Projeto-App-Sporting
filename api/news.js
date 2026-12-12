@@ -18,77 +18,96 @@ const FEEDS = [
 const EXCLUDED = [
   "futsal", "andebol", "basquetebol", "voleibol",
   "hóquei", "hoquei", "atletismo", "natação",
-  "judo", "rugby", "modalidades"
+  "judo", "rugby", "modalidades", "sporting b",
+  "equipa b", "sub-23", "sub-19", "sub-17",
+  "feminino", "futebol feminino", "ex-sporting",
+  "antigo jogador do sporting"
 ];
 
 const SPORTING_TERMS = [
   "sporting", "sporting cp", "leões", "leoes",
-  "alvalade", "alcochete", "rui borges",
-  "paulo fonseca", "equipa leonina"
+  "alvalade", "alcochete", "rui silva",
+  "kaique", "paulo fonseca", "luis suarez",
+  "luís suárez", "ioannidis", "gyokeres",
+  "trincão", "trincao", "pedro gonçalves",
+  "pote", "nuno santos", "gonçalo inácio",
+  "goncalo inacio", "morita", "hjulmand"
 ];
 
-function decode(value = "") {
+function clean(value = "") {
   return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, "$1")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
+      String.fromCodePoint(parseInt(n, 16))
+    )
+    .replace(/&#(\d+);/g, (_, n) =>
+      String.fromCodePoint(Number(n))
+    )
     .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function tag(xml, name) {
+function getTag(xml, name) {
+  const escaped = name.replace(":", "\\:");
   const match = xml.match(
-    new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, "i")
+    new RegExp(
+      `<${escaped}\\b[^>]*>([\\s\\S]*?)<\\/${escaped}>`,
+      "i"
+    )
   );
-  return match ? decode(match[1]) : "";
+
+  return match ? clean(match[1]) : "";
 }
 
-function attribute(xml, name) {
+function getAttribute(xml, name) {
   const match = xml.match(
     new RegExp(`${name}=["']([^"']+)["']`, "i")
   );
-  return match ? match[1] : "";
+
+  return match ? clean(match[1]) : "";
 }
 
-function extractImage(xml) {
-  const media = xml.match(/<media:content\b[^>]*>/i);
-  if (media) {
-    const url = attribute(media[0], "url");
-    if (url) return url;
-  }
+function getImage(xml) {
+  const patterns = [
+    /<media:content\b[^>]*>/i,
+    /<media:thumbnail\b[^>]*>/i,
+    /<enclosure\b[^>]*>/i,
+    /<img\b[^>]*>/i
+  ];
 
-  const thumb = xml.match(/<media:thumbnail\b[^>]*>/i);
-  if (thumb) {
-    const url = attribute(thumb[0], "url");
-    if (url) return url;
-  }
+  for (const pattern of patterns) {
+    const match = xml.match(pattern);
+    if (!match) continue;
 
-  const enclosure = xml.match(/<enclosure\b[^>]*>/i);
-  if (enclosure) {
-    const url = attribute(enclosure[0], "url");
-    if (url) return url;
-  }
+    const url = getAttribute(
+      match[0],
+      match[0].startsWith("<img") ? "src" : "url"
+    );
 
-  const image = xml.match(/<img\b[^>]*>/i);
-  if (image) {
-    const src = attribute(image[0], "src");
-    if (src) return src;
+    if (url && /^https:\/\//i.test(url)) {
+      return url;
+    }
   }
 
   return "";
 }
 
-function isSportingFootball(item, dedicated) {
+function isRelevant(item, dedicated) {
   const text = `${item.title} ${item.description}`.toLowerCase();
 
   if (EXCLUDED.some(word => text.includes(word))) {
     return false;
   }
+
+  if (/\bsporting\s*b\b/i.test(text)) return false;
+  if (/\bsub[- ]?(19|20|21|23)\b/i.test(text)) return false;
 
   if (dedicated) return true;
 
@@ -107,31 +126,49 @@ async function readFeed(feed) {
     throw new Error(`${feed.name}: HTTP ${response.status}`);
   }
 
-  const xml = await response.text();
+  const buffer = await response.arrayBuffer();
+  const contentType = response.headers.get("content-type") || "";
+  const charset = contentType.match(/charset=([^;]+)/i)?.[1]?.trim();
+
+  let xml;
+
+  try {
+    xml = new TextDecoder(charset || "utf-8").decode(buffer);
+  } catch {
+    xml = new TextDecoder("utf-8").decode(buffer);
+  }
+
   const blocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
 
   return blocks.map(block => {
-    const title = tag(block, "title");
-    const link = tag(block, "link") ||
-      attribute(block.match(/<link\b[^>]*>/i)?.[0] || "", "href");
-
+    const title = getTag(block, "title");
+    const link = getTag(block, "link");
     const description =
-      tag(block, "description") ||
-      tag(block, "content:encoded") ||
-      tag(block, "summary");
+      getTag(block, "description") ||
+      getTag(block, "content:encoded") ||
+      getTag(block, "summary");
 
     const date =
-      tag(block, "pubDate") ||
-      tag(block, "dc:date") ||
-      tag(block, "published");
+      getTag(block, "pubDate") ||
+      getTag(block, "dc:date") ||
+      getTag(block, "published");
+
+    let publishedAt = null;
+
+    if (date) {
+      const parsed = new Date(date);
+      if (!Number.isNaN(parsed.getTime())) {
+        publishedAt = parsed.toISOString();
+      }
+    }
 
     return {
       title,
       link,
       description,
-      image: extractImage(block),
+      image: getImage(block),
       source: feed.name,
-      publishedAt: date ? new Date(date).toISOString() : null
+      publishedAt
     };
   }).filter(item => {
     if (!item.title || !item.link) return false;
@@ -143,7 +180,7 @@ async function readFeed(feed) {
       return false;
     }
 
-    return isSportingFootball(item, feed.dedicated);
+    return isRelevant(item, feed.dedicated);
   });
 }
 
@@ -169,14 +206,16 @@ module.exports = async function handler(req, res) {
 
     for (const article of articles) {
       const key = article.link.replace(/\/$/, "");
-      if (!unique.has(key)) unique.set(key, article);
+      if (!unique.has(key)) {
+        unique.set(key, article);
+      }
     }
 
     const news = [...unique.values()]
-      .sort((a, b) => {
-        return new Date(b.publishedAt || 0) -
-          new Date(a.publishedAt || 0);
-      })
+      .sort((a, b) =>
+        new Date(b.publishedAt || 0) -
+        new Date(a.publishedAt || 0)
+      )
       .slice(0, 40);
 
     return res.status(200).json({
