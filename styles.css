@@ -87,13 +87,19 @@ body {
   border-radius: 12px;
   width: 44px;
   height: 44px;
+  padding: 0;
+  box-sizing: border-box;
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.5px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  text-align: center;
   cursor: pointer;
   box-shadow: 0 2px 8px #00000035;
+  flex-shrink: 0;
 }
 
 main {
