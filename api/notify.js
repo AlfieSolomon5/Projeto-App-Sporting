@@ -21,7 +21,9 @@ async function sendAll(sql, title, body) {
       );
       result.sent++;
     } catch (error) {
-      result.errors.push(error.statusCode || error.message);
+            result.errors.push(
+        (error.statusCode || "") + " " + (error.body || error.message)
+      );
       if (error.statusCode === 404 || error.statusCode === 410) {
         await sql`DELETE FROM push_subscriptions WHERE endpoint = ${row.endpoint}`;
       }
