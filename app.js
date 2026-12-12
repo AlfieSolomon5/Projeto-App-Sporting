@@ -74,6 +74,10 @@ async function enableNotifications() {
 
     let subscription =
       await registration.pushManager.getSubscription();
+          if (subscription) {
+      await subscription.unsubscribe();
+      subscription = null;
+    }
 
     if (!subscription) {
       showStatus("A criar uma nova subscrição...");
