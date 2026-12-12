@@ -644,3 +644,76 @@ loadStandings();
 setInterval(loadLiveScores, 60000);
 setInterval(loadFixtures, 300000);
 setInterval(loadRecentResults, 300000);
+// NOTÍCIAS DO SPORTING CP
+
+async function loadNews() {
+  const list = document.getElementById("newsList");
+  const status = document.getElementById("newsStatus");
+
+  if (!list || !status) return;
+
+  status.textContent = "A atualizar notícias...";
+
+  try {
+    const response = await fetch(`/api/news?t=${Date.now()}`);
+
+    if (!response.ok) {
+      throw new Error("Erro ao carregar notícias");
+    }
+
+    const result = await response.json();
+    const news = result.news || [];
+
+    list.innerHTML = "";
+
+    if (!news.length) {
+      status.textContent = "Não existem notícias disponíveis neste momento.";
+      return;
+    }
+
+    news.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "news-card";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title || "Notícia do Sporting";
+
+      const description = document.createElement("p");
+      description.textContent = item.description || "";
+
+      const link = document.createElement("a");
+      link.href = item.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Ler notícia";
+
+      const imageUrl = item.image || item.thumbnail;
+
+      if (imageUrl) {
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = item.title || "Notícia do Sporting";
+        image.loading = "lazy";
+        card.appendChild(image);
+      }
+
+      card.append(title, description, link);
+      list.appendChild(card);
+    });
+
+    status.textContent = `${news.length} notícias disponíveis · Atualizadas agora`;
+
+  } catch (error) {
+    console.error("Erro nas notícias:", error);
+    status.textContent = "Não foi possível carregar as notícias. Tenta novamente.";
+  }
+}
+
+// Botão de atualização manual
+document.getElementById("refreshNews")?.addEventListener("click", loadNews);
+
+// Carregamento inicial
+loadNews();
+
+// Atualização automática a cada 15 minutos
+setInterval(loadNews, 900000);
