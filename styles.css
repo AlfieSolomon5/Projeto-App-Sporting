@@ -12,30 +12,41 @@
   --gold: #d6b66c;
 }
 
+/* BASE */
+
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
+  padding-bottom: 24px;
   background: var(--bg);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  padding-bottom: 24px;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
+/* CABEÇALHO */
+
 .topbar {
-  min-height: 72px;
+  min-height: 76px;
+  padding: 10px 16px;
   background: #041a12;
   color: white;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
   position: sticky;
   top: 0;
   z-index: 5;
-  border-bottom: 1px solid #244b3a;
+  border-bottom: 1px solid var(--line);
   box-shadow: 0 4px 20px #00000055;
 }
 
@@ -43,12 +54,13 @@ body {
   display: flex;
   align-items: center;
   gap: 11px;
+  min-width: 0;
 }
 
 .brand strong {
   display: block;
+  font-size: 16px;
   letter-spacing: 2px;
-  font-size: 14px;
 }
 
 .brand small {
@@ -68,18 +80,6 @@ body {
   flex-shrink: 0;
 }
 
-.footer-mark {
-  width: 41px;
-  height: 41px;
-  border: 1.5px solid var(--gold);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 900;
-  color: var(--gold);
-}
-
 .icon-button {
   background: linear-gradient(145deg, #0a3b2b, #062d20);
   border: 1.5px solid var(--gold);
@@ -88,10 +88,9 @@ body {
   width: 44px;
   height: 44px;
   padding: 0;
-  box-sizing: border-box;
   font-size: 13px;
   font-weight: 900;
-  letter-spacing: 0.5px;
+  letter-spacing: .5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -102,11 +101,16 @@ body {
   flex-shrink: 0;
 }
 
+/* CONTEÚDO PRINCIPAL */
+
 main {
+  width: 100%;
   max-width: 760px;
-  margin: auto;
-  padding: 0 17px;
+  margin: 0 auto;
+  padding: 0 16px;
 }
+
+/* DESTAQUE INICIAL */
 
 .welcome {
   background:
@@ -116,7 +120,8 @@ main {
   border: 1px solid #286448;
   border-top: 0;
   border-radius: 0 0 25px 25px;
-  padding: 30px 22px 27px;
+  padding: 30px 22px;
+  min-height: 205px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -138,7 +143,8 @@ main {
 }
 
 .welcome h1 {
-  font-size: 29px;
+  font-size: clamp(25px, 6vw, 34px);
+  line-height: 1.2;
   letter-spacing: -.8px;
   margin: 0 0 8px;
 }
@@ -149,16 +155,15 @@ main {
 
 .welcome .muted {
   color: #d0e5d7;
-  font-size: 13px;
+  font-size: 15px;
+  line-height: 1.5;
   margin: 0;
 }
 
-/* LEÃO ESTILIZADO */
-
 .lion-mark {
   display: block;
-  width: 110px;
-  height: 110px;
+  width: 105px;
+  height: 105px;
   max-width: 29%;
   object-fit: contain;
   background: transparent;
@@ -167,6 +172,8 @@ main {
   filter: drop-shadow(0 3px 5px #00000055);
   flex-shrink: 0;
 }
+
+/* AVISOS E INDICADORES */
 
 .demo-note {
   font-size: 10px;
@@ -189,23 +196,32 @@ main {
   margin-right: 7px;
 }
 
+/* NAVEGAÇÃO */
+
 .tabs {
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 4px 0 14px;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  overflow: visible;
+  padding: 10px 0 16px;
 }
 
 .tab {
+  flex: 0 0 auto;
   border: 1px solid transparent;
   background: transparent;
   color: #a6b8ad;
-  padding: 10px 11px;
-  border-radius: 10px;
-  font-size: 11px !important;
-  font-weight: 700;
+  padding: 9px 9px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.3;
+  text-align: center;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .tab.active {
@@ -213,9 +229,9 @@ main {
   color: white;
   border-color: #31845d;
   box-shadow: 0 4px 12px #00000030;
-  font-size: 11px !important;
-  font-weight: 700;
 }
+
+/* PAINÉIS */
 
 .panel {
   display: none;
@@ -225,15 +241,19 @@ main {
   display: block;
 }
 
+/* TÍTULOS DAS SECÇÕES */
+
 .section-heading {
   display: flex;
   justify-content: space-between;
   align-items: end;
-  margin: 23px 2px 13px;
+  gap: 10px;
+  margin: 24px 2px 16px;
 }
 
 .section-heading h2 {
-  font-size: 20px;
+  font-size: 21px;
+  line-height: 1.3;
   margin: 0;
   letter-spacing: -.4px;
   color: #f4f7f4;
@@ -242,6 +262,23 @@ main {
 .section-heading .eyebrow {
   margin-bottom: 5px;
 }
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 14px;
+}
+
+.section-header h2 {
+  min-width: 0;
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 0;
+}
+
+/* ETIQUETAS */
 
 .pill {
   font-size: 9px;
@@ -255,6 +292,8 @@ main {
   border-radius: 30px;
 }
 
+/* CARTÕES */
+
 .match-card,
 .list-card,
 .competition-card,
@@ -267,7 +306,7 @@ main {
 }
 
 .match-card {
-  padding: 17px;
+  padding: 18px;
 }
 
 .match-meta,
@@ -276,7 +315,7 @@ main {
   justify-content: space-between;
   gap: 10px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .match-meta {
@@ -297,7 +336,7 @@ main {
   align-items: center;
   flex-direction: column;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -328,7 +367,7 @@ main {
 }
 
 .score strong {
-  font-size: 26px;
+  font-size: 29px;
   letter-spacing: 1px;
   color: white;
 }
@@ -357,7 +396,10 @@ main {
   color: #65c796;
   font-size: 11px;
   font-weight: 800;
+  cursor: pointer;
 }
+
+/* LISTA DE JOGOS */
 
 .list-card {
   padding: 0 14px;
@@ -401,14 +443,15 @@ main {
 }
 
 .fixture-info b {
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.4;
   color: #f0f5f1;
 }
 
 .fixture-info small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 5px;
 }
 
@@ -417,9 +460,11 @@ main {
   color: var(--gold);
 }
 
+/* CARTÕES DE ACESSO RÁPIDO */
+
 .quick-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 20px;
 }
@@ -427,12 +472,13 @@ main {
 .quick-card {
   background: linear-gradient(145deg, #153a2a, #102b1f);
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 16px;
   text-align: left;
-  padding: 15px;
+  padding: 16px;
   display: grid;
   gap: 6px;
   color: var(--ink);
+  cursor: pointer;
 }
 
 .quick-card span {
@@ -440,16 +486,19 @@ main {
 }
 
 .quick-card b {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .quick-card small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 
+/* FILTROS */
+
 .filter-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
   margin: 14px 0;
 }
@@ -461,6 +510,7 @@ main {
   padding: 8px 13px;
   border-radius: 30px;
   font-size: 11px;
+  cursor: pointer;
 }
 
 .filter.active {
@@ -468,6 +518,8 @@ main {
   color: #b6ebcb;
   border-color: #32835a;
 }
+
+/* ESTADO VAZIO */
 
 .empty-state {
   text-align: center;
@@ -485,11 +537,13 @@ main {
 }
 
 .empty-state p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
   margin: 0;
 }
+
+/* COMPETIÇÕES */
 
 .competition-card {
   display: flex;
@@ -507,10 +561,12 @@ main {
   display: grid;
   place-items: center;
   font-size: 19px;
+  flex-shrink: 0;
 }
 
 .competition-card div:nth-child(2) {
   flex: 1;
+  min-width: 0;
 }
 
 .competition-card b {
@@ -534,17 +590,24 @@ main {
 /* CLASSIFICAÇÕES */
 
 #classificacao table {
+  width: 100%;
   color: #eaf2ec;
+  border-collapse: collapse;
 }
 
 #classificacao th {
   color: var(--gold);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 #classificacao td,
 #classificacao th {
   border-color: #294d3b !important;
+  padding: 10px 7px;
+}
+
+#classificacao td {
+  font-size: 13px;
 }
 
 #classificacao tbody tr[style*="e4f4e9"] {
@@ -619,79 +682,7 @@ main {
   font-size: 11px;
 }
 
-footer {
-  max-width: 760px;
-  margin: 30px auto 0;
-  padding: 20px;
-  text-align: center;
-  color: var(--muted);
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-
-.footer-mark {
-  background: #123d2a;
-  border: 1px solid var(--gold);
-}
-
-footer b {
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  color: var(--gold);
-}
-
-footer small {
-  font-size: 9px;
-  max-width: 300px;
-  line-height: 1.5;
-}
-
-.toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translate(-50%, 20px);
-  opacity: 0;
-  background: #123d2a;
-  border: 1px solid #47765b;
-  color: white;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-size: 12px;
-  max-width: calc(100% - 30px);
-  text-align: center;
-  transition: .25s;
-  z-index: 10;
-  pointer-events: none;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-/* ECRÃS MAIORES */
-
-@media (min-width: 650px) {
-  main {
-    padding: 0 25px;
-  }
-
-  .welcome {
-    padding: 36px 30px;
-  }
-
-  .welcome h1 {
-    font-size: 36px;
-  }
-
-  .quick-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-/* PLANTEL PRINCIPAL — ALMA LEONINA */
+/* PLANTEL PRINCIPAL */
 
 .squad-group {
   margin: 26px 0;
@@ -721,11 +712,11 @@ footer small {
   border-radius: 14px;
   background: linear-gradient(145deg, #123d2d, #09271d);
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform .2s ease, border-color .2s ease;
 }
 
 .player-card:active {
-  transform: scale(0.98);
+  transform: scale(.98);
   border-color: #e2bd68;
 }
 
@@ -752,27 +743,23 @@ footer small {
 }
 
 .player-info b {
-  color: #ffffff;
-  font-size: 13px;
+  color: white;
+  font-size: 14px;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .player-info small {
   color: #a9c5b6;
-  font-size: 11px;
+  font-size: 12px;
 }
 
-@media (max-width: 360px) {
-  .squad-grid {
-    grid-template-columns: 1fr;
-  }
-}
-/* NOTÍCIAS — DESIGN ALMA LEONINA */
+/* NOTÍCIAS */
 
 #noticias {
   width: 100%;
   max-width: 100%;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -781,25 +768,21 @@ footer small {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin: 20px 0 14px;
 }
 
 #noticias .section-header h2 {
+  min-width: 0;
   font-size: 19px;
   line-height: 1.3;
   margin: 0;
 }
 
-#refreshNews {
-  flex-shrink: 0;
-  padding: 9px 13px;
-  font-size: 12px;
-}
-
 #newsStatus {
   color: var(--muted);
-  font-size: 12px;
-  margin: 10px 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0 16px;
 }
 
 #newsList {
@@ -815,163 +798,47 @@ footer small {
   overflow: hidden;
   background: linear-gradient(145deg, #102c20, #0a241a);
   border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 0 0 14px;
+  border-radius: 16px;
+  padding: 0 0 16px;
   box-sizing: border-box;
 }
 
 .news-card img {
   display: block;
   width: 100%;
-  height: 175px;
+  height: 165px;
   object-fit: cover;
   border-radius: 14px 14px 0 0;
 }
 
 .news-card h3 {
   color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-  margin: 13px 14px 7px;
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 14px 15px 9px;
 }
 
 .news-card p {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
-  margin: 0 14px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 15px 13px;
 }
 
 .news-card a {
   display: inline-block;
-  margin: 0 14px;
+  margin: 0 15px;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   text-decoration: none;
 }
 
-@media (min-width: 650px) {
-  #newsList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-/* =================================
-   SPORTING CP — MELHORAMENTO VISUAL
-   DESIGN RESPONSIVO
-================================= */
-
-/* TEXTO GERAL */
-
-body {
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-text-size-adjust: 100%;
+.news-card a:hover {
+  text-decoration: underline;
 }
 
-main {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-/* CABEÇALHO */
-
-.topbar {
-  padding: 10px 16px;
-  min-height: 76px;
-}
-
-.brand strong {
-  font-size: 16px;
-}
-
-.brand small {
-  font-size: 10px;
-}
-
-/* DESTAQUE INICIAL */
-
-.welcome {
-  padding: 30px 22px;
-  min-height: 205px;
-}
-
-.welcome h1 {
-  font-size: clamp(25px, 6vw, 34px);
-  line-height: 1.2;
-}
-
-.welcome .muted {
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.lion-mark {
-  width: 105px;
-  height: 105px;
-}
-
-/* SEPARADORES */
-
-.tabs {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  overflow-x: auto;
-  padding: 10px 0 16px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.tab {
-  flex: 0 0 auto;
-  padding: 9px 8px;
-  border-radius: 11px;
-  font-size: 12px !important;
-  font-weight: 750;
-  line-height: 1.3;
-  text-align: center;
-}
-
-.tab.active {
-  font-size: 12px !important;
-}
-
-/* TÍTULOS DAS SECÇÕES */
-
-.section-heading {
-  margin: 24px 2px 16px;
-}
-
-.section-heading h2 {
-  font-size: 21px;
-  line-height: 1.3;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin: 20px 0 14px;
-}
-
-.section-header h2 {
-  min-width: 0;
-  font-size: 19px;
-  line-height: 1.3;
-  margin: 0;
-}
-
-/* BOTÕES */
+/* BOTÕES GERAIS */
 
 .btn {
   background: linear-gradient(135deg, #087a4b, #075437);
@@ -986,10 +853,11 @@ main {
 }
 
 .btn:active {
-  transform: scale(0.97);
+  transform: scale(.97);
 }
 
 #refreshNews {
+  flex-shrink: 0;
   background: linear-gradient(135deg, #087a4b, #075437);
   color: white;
   border: 1px solid #31845d;
@@ -999,162 +867,111 @@ main {
   font-weight: 750;
 }
 
-/* CARTÕES DOS JOGOS */
-
-.match-card {
-  padding: 18px;
-}
-
-.match-meta,
-.match-footer {
-  font-size: 12px;
-}
-
-.club {
-  font-size: 13px;
-}
-
-.score strong {
-  font-size: 29px;
-}
-
-.fixture-info b {
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.fixture-info small {
-  font-size: 12px;
-}
-
-/* CARTÕES GERAIS */
-
-.quick-card {
-  padding: 16px;
-  border-radius: 16px;
-}
-
-.quick-card b {
-  font-size: 14px;
-}
-
-.quick-card small {
-  font-size: 12px;
-}
-
-.empty-state p {
-  font-size: 14px;
-}
-
-/* CLASSIFICAÇÕES */
-
-#classificacao th {
-  font-size: 12px;
-}
-
-#classificacao td {
-  font-size: 13px;
-  padding: 10px 7px;
-}
-
-/* PLANTEL */
-
-.player-info b {
-  font-size: 14px;
-}
-
-.player-info small {
-  font-size: 12px;
-}
-
-/* NOTÍCIAS */
-
-#noticias {
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-}
-
-#noticias .section-header {
-  margin: 20px 0 14px;
-  align-items: center;
-}
-
-#noticias .section-header h2 {
-  font-size: 19px;
-  line-height: 1.3;
-}
-
-#newsStatus {
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 12px 0 16px;
-}
-
-#newsList {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  width: 100%;
-}
-
-.news-card {
-  border-radius: 16px;
-  padding-bottom: 16px;
-}
-
-.news-card img {
-  width: 100%;
-  height: 165px;
-  object-fit: cover;
-}
-
-.news-card h3 {
-  font-size: 16px;
-  line-height: 1.45;
-  margin: 14px 15px 9px;
-}
-
-.news-card p {
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 0 15px 13px;
-}
-
-.news-card a {
-  font-size: 13px;
-  margin: 0 15px;
-}
-
 /* RODAPÉ */
+
+footer {
+  width: 100%;
+  max-width: 760px;
+  margin: 30px auto 0;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.footer-mark {
+  width: 41px;
+  height: 41px;
+  background: #123d2a;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--gold);
+}
 
 footer b {
   font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--gold);
 }
 
 footer small {
   font-size: 11px;
+  max-width: 300px;
   line-height: 1.6;
 }
 
-/* IPHONE — ECRÃS PEQUENOS */
+/* MENSAGENS TEMPORÁRIAS */
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  background: #123d2a;
+  border: 1px solid #47765b;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  max-width: calc(100% - 30px);
+  text-align: center;
+  transition: .25s;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* INTERAÇÃO E ACESSIBILIDADE */
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* IPHONE E ECRÃS PEQUENOS */
 
 @media (max-width: 390px) {
   main {
     padding: 0 12px;
   }
 
-  .tabs {
-    gap: 2px;
+  .topbar {
+    padding: 10px 12px;
   }
 
-  .tab {
-    padding: 9px 6px;
-    font-size: 11px !important;
+  .brand {
+    gap: 8px;
   }
 
-  .tab.active {
-    font-size: 11px !important;
+  .brand strong {
+    font-size: 14px;
+  }
+
+  .brand small {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .crest {
+    width: 44px;
+    height: 44px;
   }
 
   .welcome {
@@ -1170,6 +987,19 @@ footer small {
     height: 88px;
   }
 
+  .tabs {
+    gap: 3px;
+  }
+
+  .tab {
+    padding: 9px 7px;
+    font-size: 11px;
+  }
+
+  .section-heading h2 {
+    font-size: 19px;
+  }
+
   #noticias .section-header h2 {
     font-size: 17px;
   }
@@ -1177,11 +1007,31 @@ footer small {
   .news-card h3 {
     font-size: 15px;
   }
+
+  .squad-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* TABLETS E ECRÃS GRANDES */
+/* ECRÃS MAIORES */
 
 @media (min-width: 650px) {
+  main {
+    padding: 0 25px;
+  }
+
+  .welcome {
+    padding: 36px 30px;
+  }
+
+  .welcome h1 {
+    font-size: 36px;
+  }
+
+  .quick-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
   .tabs {
     justify-content: center;
   }
