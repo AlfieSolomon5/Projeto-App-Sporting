@@ -81,13 +81,19 @@ body {
 }
 
 .icon-button {
-  background: #ffffff12;
-  border: 1px solid #ffffff35;
-  color: white;
+  background: linear-gradient(145deg, #0a3b2b, #062d20);
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
   border-radius: 12px;
-  width: 40px;
-  height: 40px;
-  font-size: 20px;
+  width: 44px;
+  height: 44px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px #00000035;
 }
 
 main {
