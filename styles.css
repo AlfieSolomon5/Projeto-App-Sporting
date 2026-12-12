@@ -60,7 +60,15 @@ body {
   text-transform: uppercase;
 }
 
-.crest,
+
+.crest {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
 .footer-mark {
   width: 41px;
   height: 41px;
@@ -72,6 +80,7 @@ body {
   font-weight: 900;
   color: var(--gold);
 }
+
 
 .icon-button {
   background: #ffffff12;
@@ -136,19 +145,7 @@ main {
 
 /* LEÃO ESTILIZADO */
 
-.lion-mark {
-  display: block;
-  width: 100px;
-  height: 100px;
-  max-width: 29%;
-  object-fit: contain;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  mix-blend-mode: screen;
-  filter: drop-shadow(0 4px 8px #00000066);
-  flex-shrink: 0;
-}
+
 
 .demo-note {
   font-size: 10px;
