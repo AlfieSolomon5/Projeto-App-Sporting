@@ -57,8 +57,8 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    webpush.setVapidDetails(
-            process.env.VAPID_SUBJECT ||       process.env.VAPID_SUBJECT,
+        webpush.setVapidDetails(
+      "https://sportingcpapp.vercel.app",
       process.env.VAPID_PUBLIC_KEY,
       process.env.VAPID_PRIVATE_KEY
     );
