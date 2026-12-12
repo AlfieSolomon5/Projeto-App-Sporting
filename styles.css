@@ -203,7 +203,7 @@ main {
   color: #a6b8ad;
   padding: 10px 11px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 11px !important;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -213,6 +213,8 @@ main {
   color: white;
   border-color: #31845d;
   box-shadow: 0 4px 12px #00000030;
+  font-size: 11px !important;
+  font-weight: 700;
 }
 
 .panel {
