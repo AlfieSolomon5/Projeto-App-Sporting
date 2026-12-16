@@ -226,34 +226,38 @@ async function loadFixtures() {
       const awayClass = isSportingTeam(f.away) ? "sporting" : "opponent";
 
       matchCard.innerHTML = `
-        <div class="match-meta">
-          <span>${f.league?.name || "FUTEBOL"}</span>
-          <span>${date.full}</span>
-        </div>
+  <div class="match-meta">
+    <span>${f.league?.name || "FUTEBOL"}</span>
+    <span>PRÓXIMO ENCONTRO</span>
+  </div>
 
-        <div class="scoreline">
-          <div class="club">
-            <div class="club-badge ${homeClass}">${homeBadge}</div>
-            <strong>${f.home?.name || "Casa"}</strong>
-          </div>
+  <div class="scoreline">
+    <div class="club">
+      <div class="club-badge ${homeClass}">${homeBadge}</div>
+      <strong>${f.home?.name || "Casa"}</strong>
+    </div>
 
-          <div class="score">
-            <strong>— : —</strong>
-            <small>${date.time}</small>
-          </div>
+    <div class="score">
+      <strong>— : —</strong>
+      <small>${date.time}</small>
+    </div>
 
-          <div class="club">
-            <div class="club-badge ${awayClass}">${awayBadge}</div>
-            <strong>${f.away?.name || "Visitante"}</strong>
-          </div>
-        </div>
+    <div class="club">
+      <div class="club-badge ${awayClass}">${awayBadge}</div>
+      <strong>${f.away?.name || "Visitante"}</strong>
+    </div>
+  </div>
 
-        <div class="match-footer">
-          <span>${date.full}</span>
-          <span class="status">Próximo jogo</span>
-        </div>
-      `;
-    }
+  <div class="featured-countdown-label">CONTAGEM ATÉ AO JOGO</div>
+  <div class="featured-countdown" id="featuredCountdown">A calcular...</div>
+
+  <div class="match-footer">
+    <span>${date.full}</span>
+    <span class="status">Próximo jogo</span>
+  </div>
+`;
+
+updateFeaturedCountdown(f.startTime);
 
     const listCard = document.querySelector("#inicio .list-card");
 
