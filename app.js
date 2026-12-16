@@ -194,7 +194,39 @@ function createFixtureCard(fixture) {
   card.append(datebox, info, status);
   return card;
 }
+let featuredCountdownTimer = null;
 
+function updateFeaturedCountdown(startTime) {
+  const countdown = document.getElementById("featuredCountdown");
+  if (!countdown) return;
+
+  if (featuredCountdownTimer) {
+    clearInterval(featuredCountdownTimer);
+  }
+
+  function update() {
+    const difference = new Date(startTime).getTime() - Date.now();
+
+    if (difference <= 0) {
+      countdown.textContent = "HORA DO JOGO";
+      clearInterval(featuredCountdownTimer);
+      return;
+    }
+
+    const days = Math.floor(difference / 86400000);
+    const hours = Math.floor((difference % 86400000) / 3600000);
+    const minutes = Math.floor((difference % 3600000) / 60000);
+    const seconds = Math.floor((difference % 60000) / 1000);
+
+    countdown.textContent =
+      `${days}D  ${String(hours).padStart(2, "0")}H  ` +
+      `${String(minutes).padStart(2, "0")}M  ` +
+      `${String(seconds).padStart(2, "0")}S`;
+  }
+
+  update();
+  featuredCountdownTimer = setInterval(update, 1000);
+}
 async function loadFixtures() {
   try {
     const response = await fetch(
