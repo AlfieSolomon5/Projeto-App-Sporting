@@ -1282,4 +1282,24 @@ footer small {
 .tab {
   flex: 0 0 auto;
 }
+/* CONTAGEM DECRESCENTE — PRÓXIMO JOGO */
+
+.featured-countdown-label {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #c5a45b;
+  margin-top: 22px;
+}
+
+.featured-countdown {
+  text-align: center;
+  color: #ffffff;
+  font-size: clamp(20px, 5vw, 30px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 0 16px;
+}
 
