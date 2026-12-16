@@ -1258,3 +1258,28 @@ footer small {
     transition-duration: .01ms !important;
   }
 }
+
+/* CORREÇÃO DA NAVEGAÇÃO MOBILE */
+
+.tabs {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-left: 8px;
+  padding-right: 8px;
+  scroll-padding-left: 8px;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: 0 0 auto;
+}
+
