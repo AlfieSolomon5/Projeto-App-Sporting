@@ -1,5 +1,5 @@
 
-const CACHE = "sporting-cp-v4";
+const CACHE = "sporting-cp-v5";
 
 const ASSETS = [
   "./",
@@ -18,9 +18,15 @@ self.addEventListener("install", event => {
       await Promise.all(
         ASSETS.map(async asset => {
           try {
-            await cache.add(asset);
+            const response = await fetch(asset, {
+              cache: "reload"
+            });
+
+            if (response.ok) {
+              await cache.put(asset, response);
+            }
           } catch (error) {
-            console.warn("Não foi possível guardar:", asset, error);
+            console.warn("Não foi possível atualizar:", asset, error);
           }
         })
       );
@@ -37,7 +43,9 @@ self.addEventListener("activate", event => {
 
       await Promise.all(
         keys
-          .filter(key => key.startsWith("sporting-cp-") && key !== CACHE)
+          .filter(key =>
+            key.startsWith("sporting-cp-") && key !== CACHE
+          )
           .map(key => caches.delete(key))
       );
 
@@ -51,25 +59,41 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
 
   if (request.method !== "GET") return;
+  if (url.origin !== self.location.origin) return;
 
-  // Nunca guardar pedidos à API em cache.
+  // API: nunca utilizar dados guardados em cache.
   if (url.pathname.startsWith("/api/")) {
     event.respondWith(fetch(request));
     return;
   }
 
-  if (url.origin !== self.location.origin) return;
-
+  // Ficheiros da aplicação: privilegiar sempre a versão mais recente.
   event.respondWith(
-    fetch(request).catch(async () => {
-      const cached = await caches.match(request);
-      if (cached) return cached;
+    (async () => {
+      try {
+        const response = await fetch(request, {
+          cache: "no-cache"
+        });
 
-      return new Response("Sem ligação à Internet.", {
-        status: 503,
-        headers: { "Content-Type": "text/plain; charset=utf-8" }
-      });
-    })
+        if (response.ok) {
+          const cache = await caches.open(CACHE);
+          cache.put(request, response.clone());
+        }
+
+        return response;
+      } catch (error) {
+        const cached = await caches.match(request);
+
+        if (cached) return cached;
+
+        return new Response("Sem ligação à Internet.", {
+          status: 503,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8"
+          }
+        });
+      }
+    })()
   );
 });
 
@@ -79,7 +103,9 @@ self.addEventListener("push", event => {
   try {
     data = event.data ? event.data.json() : {};
   } catch (error) {
-    data = { body: event.data ? event.data.text() : "" };
+    data = {
+      body: event.data ? event.data.text() : ""
+    };
   }
 
   event.waitUntil(
@@ -89,7 +115,9 @@ self.addEventListener("push", event => {
         body: data.body || "Há novidades dos Leões!",
         icon: "./icon.svg",
         badge: "./icon.svg",
-        data: { url: data.url || "./" }
+        data: {
+          url: data.url || "./"
+        }
       }
     )
   );
