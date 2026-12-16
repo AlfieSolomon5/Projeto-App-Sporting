@@ -227,6 +227,7 @@ function updateFeaturedCountdown(startTime) {
   update();
   featuredCountdownTimer = setInterval(update, 1000);
 }
+
 async function loadFixtures() {
   try {
     const response = await fetch(
@@ -258,44 +259,53 @@ async function loadFixtures() {
       const awayClass = isSportingTeam(f.away) ? "sporting" : "opponent";
 
       matchCard.innerHTML = `
-  <div class="match-meta">
-    <span>${f.league?.name || "FUTEBOL"}</span>
-    <span>PRÓXIMO ENCONTRO</span>
-  </div>
+        <div class="match-meta">
+          <span>${f.league?.name || "FUTEBOL"}</span>
+          <span>PRÓXIMO ENCONTRO</span>
+        </div>
 
-  <div class="scoreline">
-    <div class="club">
-      <div class="club-badge ${homeClass}">${homeBadge}</div>
-      <strong>${f.home?.name || "Casa"}</strong>
-    </div>
+        <div class="scoreline">
+          <div class="club">
+            <div class="club-badge ${homeClass}">${homeBadge}</div>
+            <strong>${f.home?.name || "Casa"}</strong>
+          </div>
 
-    <div class="score">
-      <strong>— : —</strong>
-      <small>${date.time}</small>
-    </div>
+          <div class="score">
+            <strong>— : —</strong>
+            <small>${date.time}</small>
+          </div>
 
-    <div class="club">
-      <div class="club-badge ${awayClass}">${awayBadge}</div>
-      <strong>${f.away?.name || "Visitante"}</strong>
-    </div>
-  </div>
+          <div class="club">
+            <div class="club-badge ${awayClass}">${awayBadge}</div>
+            <strong>${f.away?.name || "Visitante"}</strong>
+          </div>
+        </div>
 
-  <div class="featured-countdown-label">CONTAGEM ATÉ AO JOGO</div>
-  <div class="featured-countdown" id="featuredCountdown">A calcular...</div>
+        <div class="featured-countdown-label">
+          CONTAGEM ATÉ AO JOGO
+        </div>
 
-  <div class="match-footer">
-    <span>${date.full}</span>
-    <span class="status">Próximo jogo</span>
-  </div>
-`;
+        <div class="featured-countdown" id="featuredCountdown">
+          A calcular...
+        </div>
 
-updateFeaturedCountdown(f.startTime);
+        <div class="match-footer">
+          <span>${date.full}</span>
+          <span class="status">Próximo jogo</span>
+        </div>
+      `;
+
+      updateFeaturedCountdown(f.startTime);
+    }
 
     const listCard = document.querySelector("#inicio .list-card");
 
     if (listCard) {
       listCard.innerHTML = "";
-      upcoming.forEach(f => listCard.appendChild(createFixtureCard(f)));
+
+      upcoming.forEach(f => {
+        listCard.appendChild(createFixtureCard(f));
+      });
 
       if (!upcoming.length) {
         listCard.textContent = "Não há próximos jogos disponíveis.";
@@ -308,21 +318,26 @@ updateFeaturedCountdown(f.startTime);
       const container = document.createElement("div");
       container.className = "list-card";
 
-      fixtures.forEach(f => container.appendChild(createFixtureCard(f)));
+      fixtures.forEach(f => {
+        container.appendChild(createFixtureCard(f));
+      });
+
       oldPanel.replaceWith(container);
     }
 
     const note = document.querySelector(".demo-note");
 
     if (note) {
-      note.innerHTML = '<span class="dot"></span> DADOS DE FUTEBOL · SPORTING CP';
+      note.innerHTML =
+        '<span class="dot"></span> DADOS DE FUTEBOL · SPORTING CP';
     }
 
   } catch (error) {
-    console.error(error);
+    console.error("Erro ao carregar jogos:", error);
     message("Não foi possível carregar os jogos.");
   }
 }
+
 
 async function loadLiveScores() {
   const panel = document.getElementById("jogos");
