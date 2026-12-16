@@ -1,13 +1,11 @@
 
-
 <!doctype html>
 <html lang="pt-PT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#062d20">
-  <meta name="description" content="Sporting CP — resultados, jogos, classificações e equipa.">
-
+  <meta name="theme-color" content="#06271d">
+  <meta name="description" content="Sporting CP — resultados, jogos, classificações, equipa e notícias.">
   <meta name="apple-mobile-web-app-title" content="Sporting CP">
 
   <link rel="manifest" href="manifest.webmanifest">
@@ -17,9 +15,8 @@
 
   <title>Sporting CP — Alma Leonina</title>
 </head>
+
 <body>
-
-
 
 <header class="topbar">
   <div class="brand">
@@ -29,368 +26,363 @@
       <small>SPORTING CLUBE DE PORTUGAL</small>
     </div>
   </div>
+
   <button class="icon-button" id="notifyBtn" aria-label="Ativar notificações" title="Ativar notificações">SCP</button>
 </header>
 
 <main>
+
+  <!-- IDENTIDADE LEONINA -->
+
   <section class="welcome">
     <div>
+      <p class="eyebrow">DESDE 1906 · SEMPRE SPORTING</p>
       <h1>Esforço, Dedicação,<br>Devoção e Glória.</h1>
-      <p class="muted">Desde 1906. Sempre Sporting.</p>
+      <p class="muted">Uma história. Uma paixão. Uma só identidade.</p>
     </div>
+
     <img class="lion-mark" src="sporting-logo.png" alt="Emblema do Sporting Clube de Portugal">
   </section>
-</main>
 
+  <!-- NAVEGAÇÃO -->
 
-    <nav class="tabs" aria-label="Navegação principal">
-      <button class="tab active" data-tab="inicio">Início</button>
-      <button class="tab" data-tab="jogos">Jogos</button>
-      <button class="tab" data-tab="classificacao">Classificação</button>
-      <button class="tab" data-tab="equipa">Equipa</button>
-      <button class="tab" data-tab="noticias">Notícias</button>
-    </nav>
+  <nav class="tabs" aria-label="Navegação principal">
+    <button class="tab active" data-tab="inicio">Início</button>
+    <button class="tab" data-tab="jogos">Jogos</button>
+    <button class="tab" data-tab="classificacao">Classificação</button>
+    <button class="tab" data-tab="equipa">Equipa</button>
+    <button class="tab" data-tab="noticias">Notícias</button>
+  </nav>
 
-    <section class="panel active" id="inicio">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">DESTAQUE</p>
-          <h2>Jogo em destaque</h2>
+  <!-- INÍCIO -->
+
+  <section class="panel active" id="inicio">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">O SPORTING EM CAMPO</p>
+        <h2>O próximo capítulo.</h2>
+      </div>
+    </div>
+
+    <article class="match-card">
+      <div class="match-meta">
+        <span>LIGA PORTUGAL</span>
+        <span>PRÓXIMO ENCONTRO</span>
+      </div>
+
+      <div class="scoreline">
+        <div class="club">
+          <div class="club-badge sporting">SCP</div>
+          <strong>Sporting</strong>
+        </div>
+
+        <div class="score">
+          <strong>— : —</strong>
+          <small>Próximo jogo</small>
+        </div>
+
+        <div class="club">
+          <div class="club-badge opponent">ADV</div>
+          <strong>Adversário</strong>
         </div>
       </div>
 
-      <article class="match-card">
-        <div class="match-meta">
-          <span>LIGA PORTUGAL</span>
-          <span>Próximo encontro</span>
-        </div>
-        <div class="scoreline">
-          <div class="club">
-            <div class="club-badge sporting">SCP</div>
-            <strong>Sporting</strong>
-          </div>
-          <div class="score">
-            <strong>— : —</strong>
-            <small>Próximo jogo</small>
-          </div>
-          <div class="club">
-            <div class="club-badge opponent">ADV</div>
-            <strong>Adversário</strong>
-          </div>
-        </div>
-        <div class="match-footer">
-          <span>Informação do encontro</span>
-          <span class="status">A preparar</span>
-        </div>
-      </article>
+      <div class="match-footer">
+        <span>Informação do encontro</span>
+        <span class="status">A preparar</span>
+      </div>
+    </article>
 
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">AGENDA</p>
-          <h2>Próximos jogos</h2>
-        </div>
-        <button class="text-button" data-go="jogos">Ver todos →</button>
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">A CAMINHADA CONTINUA</p>
+        <h2>Próximos jogos</h2>
       </div>
 
-      <div class="list-card">
-        <div class="fixture">
-          <div class="datebox"><b>--</b><small>DATA</small></div>
-          <div class="fixture-info">
-            <b>Sporting CP <span class="muted">vs</span> Adversário</b>
-            <small>Próximo encontro</small>
-          </div>
-          <span class="arrow">›</span>
+      <button class="text-button" data-go="jogos">Ver todos →</button>
+    </div>
+
+    <div class="list-card">
+      <div class="fixture">
+        <div class="datebox">
+          <b>--</b>
+          <small>DATA</small>
         </div>
-        <div class="fixture">
-          <div class="datebox"><b>--</b><small>DATA</small></div>
-          <div class="fixture-info">
-            <b>Adversário <span class="muted">vs</span> Sporting CP</b>
-            <small>Próximo encontro</small>
-          </div>
-          <span class="arrow">›</span>
+
+        <div class="fixture-info">
+          <b>Sporting CP <span class="muted">vs</span> Adversário</b>
+          <small>Próximo encontro</small>
         </div>
+
+        <span class="arrow">›</span>
       </div>
 
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">ACOMPANHAMENTO</p>
-          <h2>Acesso rápido</h2>
+      <div class="fixture">
+        <div class="datebox">
+          <b>--</b>
+          <small>DATA</small>
         </div>
+
+        <div class="fixture-info">
+          <b>Adversário <span class="muted">vs</span> Sporting CP</b>
+          <small>Próximo encontro</small>
+        </div>
+
+        <span class="arrow">›</span>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ACOMPANHA O LEÃO</p>
+        <h2>Tudo sobre o Sporting.</h2>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+
+      <button class="quick-card" data-go="jogos">
+        <span>⚽</span>
+        <b>Resultados</b>
+        <small>Jogos e marcadores</small>
+      </button>
+
+      <button class="quick-card" data-go="classificacao">
+        <span>🏆</span>
+        <b>Classificações</b>
+        <small>Competições</small>
+      </button>
+
+      <button class="quick-card" data-go="equipa">
+        <span>👕</span>
+        <b>Plantel</b>
+        <small>Jogadores e equipa</small>
+      </button>
+
+      <button class="quick-card" id="quickNotify">
+        <span>🔔</span>
+        <b>Notificações</b>
+        <small>Alertas de jogo</small>
+      </button>
+
+    </div>
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">A VOZ LEONINA</p>
+        <h2>Notícias do Sporting</h2>
       </div>
 
-      <div class="quick-grid">
-        <button class="quick-card" data-go="jogos">
-          <span>⚽</span>
-          <b>Resultados</b>
-          <small>Jogos e marcadores</small>
-        </button>
-        <button class="quick-card" data-go="classificacao">
-          <span>🏆</span>
-          <b>Classificações</b>
-          <small>Competições</small>
-        </button>
-        <button class="quick-card" data-go="equipa">
-          <span>👕</span>
-          <b>Onze inicial</b>
-          <small>Equipa e suplentes</small>
-        </button>
-        <button class="quick-card" id="quickNotify">
-          <span>🔔</span>
-          <b>Notificações</b>
-          <small>Alertas de jogo</small>
-        </button>
-      </div>
-    </section>
+      <button class="text-button" data-go="noticias">Ver notícias →</button>
+    </div>
 
-    <section class="panel" id="jogos">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">TEMPORADA</p>
-          <h2>Jogos e resultados</h2>
-        </div>
+  </section>
+
+  <!-- JOGOS -->
+
+  <section class="panel" id="jogos">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">TEMPORADA 2026/27</p>
+        <h2>Jogos e resultados</h2>
       </div>
+    </div>
 
     <div class="filter-row">
-  <button class="filter active" data-filter="all">Todos</button>
-  <button class="filter" data-filter="upcoming">Próximos</button>
-  <button class="filter" data-filter="finished">Terminados</button>
-</div>
+      <button class="filter active" data-filter="all">Todos</button>
+      <button class="filter" data-filter="upcoming">Próximos</button>
+      <button class="filter" data-filter="finished">Terminados</button>
+    </div>
 
-      <div class="empty-state">
-        <div>⚽</div>
-        <h3>Jogos do Sporting</h3>
-        <p>Consulta os próximos encontros e os resultados da equipa principal.</p>
+    <div class="empty-state">
+      <div>⚽</div>
+      <h3>Jogos do Sporting</h3>
+      <p>Consulta os próximos encontros e os resultados da equipa principal.</p>
+    </div>
+
+  </section>
+
+  <!-- CLASSIFICAÇÕES -->
+
+  <section class="panel" id="classificacao">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">A LUTA PELOS OBJETIVOS</p>
+        <h2>Classificações</h2>
       </div>
-    </section>
+    </div>
 
-    <section class="panel" id="classificacao">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">COMPETIÇÕES</p>
-          <h2>Classificações</h2>
-        </div>
+    <div class="competition-card">
+      <div class="competition-icon">🇵🇹</div>
+      <div>
+        <b>Liga Portugal</b>
+        <small>Classificação completa</small>
+      </div>
+    </div>
+
+    <div class="competition-card">
+      <div class="competition-icon">🏆</div>
+      <div>
+        <b>Taça de Portugal</b>
+        <small>Quadro e eliminatórias</small>
+      </div>
+    </div>
+
+    <div class="competition-card">
+      <div class="competition-icon">🏆</div>
+      <div>
+        <b>Taça da Liga</b>
+        <small>Fase e resultados</small>
+      </div>
+    </div>
+
+    <div class="competition-card">
+      <div class="competition-icon">🌍</div>
+      <div>
+        <b>Competição europeia</b>
+        <small>Fase, grupo e classificação</small>
+      </div>
+    </div>
+
+    <p class="small-muted">As competições apresentadas dependem da participação do Sporting na época em curso e da disponibilidade de dados.</p>
+
+  </section>
+
+  <!-- EQUIPA -->
+
+  <section class="panel" id="equipa">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ALMA LEONINA</p>
+        <h2>Plantel principal</h2>
       </div>
 
-      <div class="competition-card">
-        <div class="competition-icon">🇵🇹</div>
-        <div>
-          <b>Liga Portugal</b>
-          <small>Classificação completa</small>
-        </div>
+      <span class="pill">2026/27</span>
+    </div>
+
+    <p class="small-muted">Conhece os jogadores da equipa principal do Sporting CP.</p>
+
+    <div class="squad-group">
+      <h3>🧤 Guarda-redes</h3>
+
+      <div class="squad-grid">
+        <article class="player-card">
+          <div class="player-number">1</div>
+          <div class="player-info"><b>Rui Silva</b><small>Guarda-redes</small></div>
+        </article>
+
+        <article class="player-card">
+          <div class="player-number">30</div>
+          <div class="player-info"><b>Kaique Pereira</b><small>Guarda-redes</small></div>
+        </article>
+
+        <article class="player-card">
+          <div class="player-number">41</div>
+          <div class="player-info"><b>Diego Callai</b><small>Guarda-redes</small></div>
+        </article>
       </div>
+    </div>
 
-      <div class="competition-card">
-        <div class="competition-icon">🏆</div>
-        <div>
-          <b>Taça de Portugal</b>
-          <small>Quadro e eliminatórias</small>
-        </div>
+    <div class="squad-group">
+      <h3>🛡️ Defesas</h3>
+
+      <div class="squad-grid">
+        <article class="player-card"><div class="player-number">6</div><div class="player-info"><b>Zeno Debast</b><small>Defesa</small></div></article>
+        <article class="player-card"><div class="player-number">11</div><div class="player-info"><b>Nuno Santos</b><small>Defesa</small></div></article>
+        <article class="player-card"><div class="player-number">13</div><div class="player-info"><b>Giorgos Vagiannidis</b><small>Defesa</small></div></article>
+        <article class="player-card"><div class="player-number">18</div><div class="player-info"><b>Moncef Zekri</b><small>Defesa</small></div></article>
+        <article class="player-card"><div class="player-number">20</div><div class="player-info"><b>Maximiliano Araújo</b><small>Defesa</small></div></article>
+        <article class="player-card"><div class="player-number">22</div><div class="player-info"><b>Iván Fresneda</b><small>Defesa</small></div></article>
+        <article class="player-card"><div class="player-number">25</div><div class="player-info"><b>Gonçalo Inácio</b><small>Defesa</small></div></article>
+        <article class="player-card"><div class="player-number">55</div><div class="player-info"><b>Ibrahima Ba</b><small>Defesa</small></div></article>
+        <article class="player-card"><div class="player-number">72</div><div class="player-info"><b>Eduardo Quaresma</b><small>Defesa</small></div></article>
       </div>
+    </div>
 
-      <div class="competition-card">
-        <div class="competition-icon">🏆</div>
-        <div>
-          <b>Taça da Liga</b>
-          <small>Fase e resultados</small>
-        </div>
+    <div class="squad-group">
+      <h3>🎯 Médios</h3>
+
+      <div class="squad-grid">
+        <article class="player-card"><div class="player-number">4</div><div class="player-info"><b>Silas Andersen</b><small>Médio</small></div></article>
+        <article class="player-card"><div class="player-number">5</div><div class="player-info"><b>Sergi Altimira</b><small>Médio</small></div></article>
+        <article class="player-card"><div class="player-number">8</div><div class="player-info"><b>João Simões</b><small>Médio</small></div></article>
+        <article class="player-card"><div class="player-number">21</div><div class="player-info"><b>Pedro Lima</b><small>Médio</small></div></article>
+        <article class="player-card"><div class="player-number">77</div><div class="player-info"><b>Issa Doumbia</b><small>Médio</small></div></article>
       </div>
+    </div>
 
-      <div class="competition-card">
-        <div class="competition-icon">🌍</div>
-        <div>
-          <b>Competição europeia</b>
-          <small>Fase, grupo e classificação</small>
-        </div>
+    <div class="squad-group">
+      <h3>⚽ Avançados</h3>
+
+      <div class="squad-grid">
+        <article class="player-card"><div class="player-number">7</div><div class="player-info"><b>Fotis Ioannidis</b><small>Avançado</small></div></article>
+        <article class="player-card"><div class="player-number">9</div><div class="player-info"><b>Rafael Nel</b><small>Avançado</small></div></article>
+        <article class="player-card"><div class="player-number">10</div><div class="player-info"><b>Geny Catamo</b><small>Avançado</small></div></article>
+        <article class="player-card"><div class="player-number">17</div><div class="player-info"><b>Rodrigo Zalazar</b><small>Avançado</small></div></article>
+        <article class="player-card"><div class="player-number">19</div><div class="player-info"><b>Nestory Irankunda</b><small>Avançado</small></div></article>
+        <article class="player-card"><div class="player-number">28</div><div class="player-info"><b>Jesse Derry</b><small>Avançado</small></div></article>
+        <article class="player-card"><div class="player-number">31</div><div class="player-info"><b>Luis Guilherme</b><small>Avançado</small></div></article>
+        <article class="player-card"><div class="player-number">97</div><div class="player-info"><b>Luis Suárez</b><small>Avançado</small></div></article>
       </div>
-
-      <p class="small-muted">As competições apresentadas dependem da participação do Sporting na época em curso.</p>
-    </section>
-
-    
-<section class="panel" id="equipa">
-
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">ALMA LEONINA</p>
-      <h2>Plantel principal</h2>
     </div>
-    <span class="pill">2026/27</span>
-  </div>
 
-  <p class="small-muted">Conhece os jogadores da equipa principal do Sporting CP.</p>
-
-  <div class="squad-group">
-    <h3>🧤 Guarda-redes</h3>
-    <div class="squad-grid">
-      <article class="player-card">
-        <div class="player-number">1</div>
-        <div class="player-info"><b>Rui Silva</b><small>Guarda-redes</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">30</div>
-        <div class="player-info"><b>Kaique Pereira</b><small>Guarda-redes</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">41</div>
-        <div class="player-info"><b>Diego Callai</b><small>Guarda-redes</small></div>
-      </article>
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">DIA DE JOGO</p>
+        <h2>Onze inicial</h2>
+      </div>
     </div>
-  </div>
 
-  <div class="squad-group">
-    <h3>🛡️ Defesas</h3>
-    <div class="squad-grid">
-      <article class="player-card">
-        <div class="player-number">6</div>
-        <div class="player-info"><b>Zeno Debast</b><small>Defesa</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">11</div>
-        <div class="player-info"><b>Nuno Santos</b><small>Defesa</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">13</div>
-        <div class="player-info"><b>Giorgos Vagiannidis</b><small>Defesa</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">18</div>
-        <div class="player-info"><b>Moncef Zekri</b><small>Defesa</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">20</div>
-        <div class="player-info"><b>Maximiliano Araújo</b><small>Defesa</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">22</div>
-        <div class="player-info"><b>Iván Fresneda</b><small>Defesa</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">25</div>
-        <div class="player-info"><b>Gonçalo Inácio</b><small>Defesa</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">55</div>
-        <div class="player-info"><b>Ibrahima Ba</b><small>Defesa</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">72</div>
-        <div class="player-info"><b>Eduardo Quaresma</b><small>Defesa</small></div>
-      </article>
+    <div class="empty-state">
+      <div>👕</div>
+      <h3>Equipa do próximo jogo</h3>
+      <p>Consulta aqui a formação, os titulares, os suplentes, o treinador e as substituições quando a ficha do encontro estiver disponível.</p>
     </div>
-  </div>
 
-  <div class="squad-group">
-    <h3>🎯 Médios</h3>
-    <div class="squad-grid">
-      <article class="player-card">
-        <div class="player-number">4</div>
-        <div class="player-info"><b>Silas Andersen</b><small>Médio</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">5</div>
-        <div class="player-info"><b>Sergi Altimira</b><small>Médio</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">8</div>
-        <div class="player-info"><b>João Simões</b><small>Médio</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">21</div>
-        <div class="player-info"><b>Pedro Lima</b><small>Médio</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">77</div>
-        <div class="player-info"><b>Issa Doumbia</b><small>Médio</small></div>
-      </article>
+    <div class="lineup-placeholder">
+      <div class="pitch-label">FORMAÇÃO TÁTICA</div>
+
+      <div class="pitch">
+        <div class="center-circle"></div>
+        <div class="player-row"><i>—</i><i>—</i><i>—</i></div>
+        <div class="player-row"><i>—</i><i>—</i><i>—</i><i>—</i></div>
+        <div class="player-row"><i>—</i><i>—</i><i>—</i></div>
+        <div class="player-row"><i>—</i></div>
+      </div>
     </div>
-  </div>
 
-  <div class="squad-group">
-    <h3>⚽ Avançados</h3>
-    <div class="squad-grid">
-      <article class="player-card">
-        <div class="player-number">7</div>
-        <div class="player-info"><b>Fotis Ioannidis</b><small>Avançado</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">9</div>
-        <div class="player-info"><b>Rafael Nel</b><small>Avançado</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">10</div>
-        <div class="player-info"><b>Geny Catamo</b><small>Avançado</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">17</div>
-        <div class="player-info"><b>Rodrigo Zalazar</b><small>Avançado</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">19</div>
-        <div class="player-info"><b>Nestory Irankunda</b><small>Avançado</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">28</div>
-        <div class="player-info"><b>Jesse Derry</b><small>Avançado</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">31</div>
-        <div class="player-info"><b>Luis Guilherme</b><small>Avançado</small></div>
-      </article>
-      <article class="player-card">
-        <div class="player-number">97</div>
-        <div class="player-info"><b>Luis Suárez</b><small>Avançado</small></div>
-      </article>
+  </section>
+
+  <!-- NOTÍCIAS -->
+
+  <section class="panel" id="noticias">
+
+    <div class="section-header">
+      <h2>NOTÍCIAS DO SPORTING</h2>
+      <button id="refreshNews" class="btn">Atualizar</button>
     </div>
-  </div>
 
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">DIA DE JOGO</p>
-      <h2>Onze inicial</h2>
-    </div>
-  </div>
+    <p id="newsStatus">A carregar notícias...</p>
 
-  <div class="empty-state">
-    <div>👕</div>
-    <h3>Equipa do próximo jogo</h3>
-    <p>Consulta aqui a formação, os titulares, os suplentes, o treinador e as substituições quando a ficha do encontro estiver disponível.</p>
-  </div>
+    <div id="newsList"></div>
 
-  <div class="lineup-placeholder">
-    <div class="pitch-label">FORMAÇÃO TÁTICA</div>
-    <div class="pitch">
-      <div class="center-circle"></div>
-      <div class="player-row"><i>—</i><i>—</i><i>—</i></div>
-      <div class="player-row"><i>—</i><i>—</i><i>—</i><i>—</i></div>
-      <div class="player-row"><i>—</i><i>—</i><i>—</i></div>
-      <div class="player-row"><i>—</i></div>
-    </div>
-  </div>
+  </section>
 
-</section>
-<section class="panel" id="noticias">
+</main>
 
-  <div class="section-header">
-    <h2>NOTÍCIAS DO SPORTING</h2>
-    <button id="refreshNews" class="btn">Atualizar</button>
-  </div>
+<footer>
+  <div class="footer-mark">SCP</div>
+  <b>SPORTING CP</b>
+  <small>Projeto independente de acompanhamento desportivo. Não é uma aplicação oficial do Sporting Clube de Portugal.</small>
+</footer>
 
-  <p id="newsStatus">A carregar notícias...</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div id="newsList"></div>
+<script src="app.js"></script>
 
-</section>
-
-  </main>
-
-  <footer>
-    <div class="footer-mark">SCP</div>
-    <b>SPORTING CP</b>
-    <small>Projeto independente de acompanhamento desportivo. Não é uma aplicação oficial do Sporting Clube de Portugal.</small>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="app.js"></script>
 </body>
 </html>
