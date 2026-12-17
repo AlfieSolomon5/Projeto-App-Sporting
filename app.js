@@ -516,6 +516,7 @@ async function loadLiveScores() {
   }
 }
 
+
 async function loadRecentResults() {
   const panel = document.getElementById("jogos");
   if (!panel) return;
@@ -566,13 +567,14 @@ async function loadRecentResults() {
 
     matches.forEach(match => {
       const date = formatDate(match.startTime);
-      const home = match.home?.name || "Casa";
-      const away = match.away?.name || "Visitante";
+      const home = match.home || {};
+      const away = match.away || {};
+
       const homeScore = match.homeScore?.current ?? "—";
       const awayScore = match.awayScore?.current ?? "—";
 
       const card = document.createElement("article");
-      card.className = "fixture";
+      card.className = "fixture recent-result";
 
       const datebox = document.createElement("div");
       datebox.className = "datebox";
@@ -581,11 +583,34 @@ async function loadRecentResults() {
       const info = document.createElement("div");
       info.className = "fixture-info";
 
-      const teams = document.createElement("b");
-      teams.textContent = `${home} ${homeScore} : ${awayScore} ${away}`;
+      const teams = document.createElement("div");
+      teams.className = "result-teams";
+
+      const homeSide = document.createElement("div");
+      homeSide.className = "result-team";
+
+      const homeCrest = createTeamCrest(home, teamFallback(home));
+      const homeName = document.createElement("span");
+      homeName.textContent = home.name || "Casa";
+      homeSide.append(homeCrest, homeName);
+
+      const score = document.createElement("strong");
+      score.className = "result-score";
+      score.textContent = `${homeScore} : ${awayScore}`;
+
+      const awaySide = document.createElement("div");
+      awaySide.className = "result-team";
+      awaySide.style.justifyContent = "flex-end";
+
+      const awayName = document.createElement("span");
+      awayName.textContent = away.name || "Visitante";
+      const awayCrest = createTeamCrest(away, teamFallback(away));
+      awaySide.append(awayName, awayCrest);
+
+      teams.append(homeSide, score, awaySide);
 
       const details = document.createElement("small");
-      details.textContent = match.league?.name || "Futebol";
+      details.textContent = `${match.league?.name || "Futebol"} · ${date.time}`;
 
       info.append(teams, details);
 
@@ -598,10 +623,11 @@ async function loadRecentResults() {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Erro ao carregar resultados:", error);
     section.textContent = "Não foi possível carregar os últimos resultados.";
   }
 }
+
 
 async function loadStandings() {
   const panel = document.getElementById("classificacao");
