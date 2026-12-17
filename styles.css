@@ -2023,5 +2023,194 @@ footer small {
   }
 }
 
+/* =====================================
+   ALMA LEONINA — ACABAMENTO GLOBAL
+   ===================================== */
+
+:root {
+  --premium-shadow:
+    0 8px 24px rgba(0, 48, 31, .065);
+  --premium-shadow-hover:
+    0 13px 30px rgba(0, 48, 31, .11);
+}
+
+/* Transições entre separadores */
+
+.panel {
+  animation: leoninaEnter .28s ease both;
+}
+
+@keyframes leoninaEnter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Botões e interação */
+
+button {
+  touch-action: manipulation;
+}
+
+.tab,
+.btn,
+.filter,
+.quick-card,
+.icon-button,
+#refreshNews,
+.standings-filter {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color .2s ease,
+    color .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
+}
+
+.tab:active,
+.btn:active,
+.filter:active,
+#refreshNews:active {
+  transform: scale(.97);
+}
+
+/* Acabamento dos cartões */
+
+.match-card,
+.list-card,
+.competition-card,
+.empty-state,
+.lineup-placeholder,
+.player-card,
+.news-card,
+.quick-card {
+  box-shadow: var(--premium-shadow);
+}
+
+.competition-card:active,
+.player-card:active,
+.news-card:active {
+  box-shadow: var(--premium-shadow-hover);
+}
+
+/* Tipografia global */
+
+.section-heading h2,
+.section-header h2 {
+  text-wrap: balance;
+}
+
+.fixture-info b,
+.player-info b,
+.news-card h3 {
+  overflow-wrap: anywhere;
+}
+
+/* Navegação adaptável */
+
+.tabs {
+  gap: 6px;
+  padding-left: 8px;
+  padding-right: 8px;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab {
+  min-height: 40px;
+}
+
+/* Melhor aproveitamento do ecrã */
+
+main {
+  width: 100%;
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.panel {
+  min-width: 0;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* iPhones compactos */
+
+@media (max-width: 360px) {
+  main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .topbar {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .tab {
+    padding: 9px 9px;
+    font-size: 10px;
+  }
+
+  .welcome {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .welcome h1 {
+    font-size: 25px;
+  }
+
+  .match-card {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .score {
+    min-width: 58px;
+  }
+
+  .club strong {
+    font-size: 10px;
+  }
+}
+
+/* Ecrãs maiores */
+
+@media (min-width: 650px) {
+  .panel {
+    padding-bottom: 12px;
+  }
+
+  .section-heading {
+    margin-top: 36px;
+  }
+}
+
+/* Acessibilidade — movimento reduzido */
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
 
 
