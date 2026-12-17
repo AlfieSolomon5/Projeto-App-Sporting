@@ -2569,6 +2569,66 @@ img {
   }
 }
 
+/* CARTÕES DE COMPETIÇÕES — MARGENS E ALINHAMENTO */
+
+#classificacao .competition-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 78px;
+  margin: 0 0 12px 0;
+  padding: 16px 18px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 15px;
+}
+
+#classificacao .competition-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+#classificacao .competition-card > div:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#classificacao .competition-card b {
+  display: block;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+#classificacao .competition-card small {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+#classificacao > .small-muted {
+  margin: 16px 4px 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  #classificacao .competition-card {
+    padding: 14px;
+    gap: 12px;
+    min-height: 72px;
+  }
+}
+
+
 
 
 
