@@ -1565,4 +1565,128 @@ footer small {
   }
 }
 
+/* =====================================
+   ALMA LEONINA — CLASSIFICAÇÕES PREMIUM
+   ===================================== */
+
+#classificacao .section-heading {
+  margin: 30px 2px 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0, 115, 74, .18);
+}
+
+#classificacao .section-heading h2 {
+  font-size: 25px;
+  letter-spacing: -.8px;
+}
+
+#classificacao .standings-filter {
+  min-height: 42px;
+  padding: 10px 17px;
+  color: #64746b;
+  background: #fff;
+  border: 1px solid #dce8df;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+#classificacao .standings-filter.active {
+  color: #f5e8c6;
+  background: #063b2a;
+  border-color: #c5a15a;
+  box-shadow: 0 5px 14px rgba(0, 59, 41, .14);
+}
+
+#classificacao .list-card {
+  padding: 8px;
+  overflow-x: auto;
+  border: 1px solid #e0e9e2;
+  border-radius: 17px;
+  box-shadow: 0 9px 25px rgba(0, 50, 32, .065);
+  -webkit-overflow-scrolling: touch;
+}
+
+#classificacao table {
+  min-width: 470px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+#classificacao thead th {
+  padding: 14px 7px;
+  color: #e8d8ae;
+  background: #063b2a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .7px;
+  white-space: nowrap;
+}
+
+#classificacao thead th:nth-child(2) {
+  padding-left: 12px;
+}
+
+#classificacao tbody td {
+  padding: 13px 7px;
+  color: #43564b;
+  background: #fff;
+  border-bottom: 1px solid #edf1ed;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#classificacao tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#classificacao tbody td:nth-child(2) {
+  padding-left: 12px;
+  color: #183c2b;
+  font-weight: 750;
+}
+
+#classificacao tbody tr[style*="e4f4e9"] td {
+  color: #063b2a !important;
+  background: #e4f4e9 !important;
+  font-weight: 950;
+}
+
+#classificacao tbody tr[style*="e4f4e9"] td:first-child {
+  box-shadow: inset 4px 0 0 #c5a15a;
+}
+
+#classificacao .small-muted {
+  margin: 13px 3px 20px;
+  color: #75847b;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+@media (max-width: 390px) {
+  #classificacao .section-heading h2 {
+    font-size: 22px;
+  }
+
+  #classificacao .standings-filter {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+
+  #classificacao .list-card {
+    padding: 5px;
+  }
+
+  #classificacao tbody td {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
 
