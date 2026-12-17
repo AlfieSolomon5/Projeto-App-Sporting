@@ -22,7 +22,8 @@ function isSporting(team) {
 function normalizeTeam(team) {
   return {
     id: isSporting(team) ? SPORTING_ID : team?.id,
-    name: team?.name || team?.shortName || "Equipa"
+    name: team?.name || team?.shortName || "Equipa",
+    crest: team?.crest || null
   };
 }
 
@@ -170,7 +171,7 @@ module.exports = async function handler(req, res) {
   try {
     const { action, type } = req.query;
 
-        if (action === "live") {
+    if (action === "live") {
       res.setHeader("Cache-Control", "s-maxage=60");
       const matches = await getFixtures("upcoming");
       const data = matches.filter(m => m.status.type === "inprogress");
