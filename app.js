@@ -401,6 +401,7 @@ renderFeaturedCrest(
 }
 
 
+
 async function loadLiveScores() {
   const panel = document.getElementById("jogos");
   if (!panel) return;
@@ -434,7 +435,7 @@ async function loadLiveScores() {
           <p class="eyebrow">ACOMPANHA OS LEÕES</p>
           <h2>Sporting em direto</h2>
         </div>
-        <span class="status">AO VIVO</span>
+        <span class="status live-status">AO VIVO</span>
       </div>
     `;
 
@@ -448,10 +449,12 @@ async function loadLiveScores() {
     }
 
     sportingMatches.forEach(match => {
-      const home = match.home?.name || "Casa";
-      const away = match.away?.name || "Visitante";
+      const home = match.home || {};
+      const away = match.away || {};
+
       const homeScore = match.homeScore?.current ?? 0;
       const awayScore = match.awayScore?.current ?? 0;
+
       const statusText = match.status?.phase === "break"
         ? "Intervalo"
         : match.status?.description || "Em direto";
@@ -460,50 +463,52 @@ async function loadLiveScores() {
       const awayRed = match.awayScore?.redCards ?? 0;
 
       const card = document.createElement("article");
-      card.className = "list-card";
-      card.style.padding = "18px";
-      card.style.marginBottom = "12px";
+      card.className = "list-card live-match-card";
 
       const competition = document.createElement("p");
       competition.className = "eyebrow";
       competition.textContent = match.league?.name || "Futebol";
 
       const scoreline = document.createElement("div");
-      scoreline.style.display = "flex";
-      scoreline.style.alignItems = "center";
-      scoreline.style.justifyContent = "space-between";
-      scoreline.style.gap = "8px";
-      scoreline.style.margin = "14px 0";
+      scoreline.className = "live-scoreline";
+
+      const homeSide = document.createElement("div");
+      homeSide.className = "live-team";
+
+      const homeCrest = createTeamCrest(home, teamFallback(home));
 
       const homeName = document.createElement("strong");
-      homeName.textContent = home;
-      homeName.style.flex = "1";
-      homeName.style.textAlign = "center";
+      homeName.textContent = home.name || "Casa";
+
+      homeSide.append(homeCrest, homeName);
 
       const score = document.createElement("strong");
+      score.className = "live-score";
       score.textContent = `${homeScore} : ${awayScore}`;
-      score.style.fontSize = "24px";
-      score.style.whiteSpace = "nowrap";
+
+      const awaySide = document.createElement("div");
+      awaySide.className = "live-team";
+
+      const awayCrest = createTeamCrest(away, teamFallback(away));
 
       const awayName = document.createElement("strong");
-      awayName.textContent = away;
-      awayName.style.flex = "1";
-      awayName.style.textAlign = "center";
+      awayName.textContent = away.name || "Visitante";
 
-      scoreline.append(homeName, score, awayName);
+      awaySide.append(awayCrest, awayName);
+
+      scoreline.append(homeSide, score, awaySide);
 
       const details = document.createElement("div");
-      details.style.textAlign = "center";
-      details.style.fontSize = "13px";
+      details.className = "live-details";
       details.textContent = `🔴 ${statusText}`;
 
       card.append(competition, scoreline, details);
 
       if (homeRed || awayRed) {
         const cards = document.createElement("p");
-        cards.style.textAlign = "center";
-        cards.style.marginTop = "8px";
-        cards.textContent = `Cartões vermelhos: ${home} ${homeRed} · ${away} ${awayRed}`;
+        cards.className = "live-card-details";
+        cards.textContent =
+          `Cartões vermelhos: ${home.name || "Casa"} ${homeRed} · ${away.name || "Visitante"} ${awayRed}`;
         card.appendChild(cards);
       }
 
@@ -511,10 +516,11 @@ async function loadLiveScores() {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Erro ao carregar jogos em direto:", error);
     section.textContent = "Não foi possível carregar os resultados em direto.";
   }
 }
+
 
 
 async function loadRecentResults() {
