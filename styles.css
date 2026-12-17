@@ -2658,6 +2658,85 @@ img {
   color: inherit;
   font-size: 12px;
 }
+/* RESULTADOS RECENTES */
+
+.recent-result {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: linear-gradient(145deg, #ffffff, #f3f7f3);
+  border: 1px solid rgba(0, 115, 74, 0.12);
+  border-radius: 15px;
+}
+
+.result-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.result-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.result-team span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.result-score {
+  color: #00734a;
+  font-size: 19px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.recent-result .fixture-info > small {
+  display: block;
+  margin-top: 8px;
+  color: #718078;
+  font-size: 10px;
+}
+
+.recent-result .status {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+@media (max-width: 480px) {
+  .recent-result {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .recent-result > .status {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .result-team {
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .result-score {
+    font-size: 16px;
+  }
+
+  .result-team .team-crest {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
 
 
 
