@@ -2337,6 +2337,29 @@ img {
     font-size: 17px;
   }
 }
+/* NAVEGAÇÃO — CINCO SEPARADORES VISÍVEIS */
+
+@media (max-width: 600px) {
+  .tabs {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    overflow: visible !important;
+    padding: 6px 4px;
+    gap: 2px;
+    box-sizing: border-box;
+  }
+
+  .tabs .tab {
+    min-width: 0;
+    width: 100%;
+    padding: 11px 2px;
+    white-space: nowrap;
+    text-align: center;
+    font-size: clamp(9px, 2.7vw, 12px);
+    flex: initial;
+  }
+}
 
 
 
