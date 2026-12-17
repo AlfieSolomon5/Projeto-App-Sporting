@@ -670,7 +670,7 @@ async function loadStandings() {
       const teams = competition.teams;
 
       const buttons = `
-        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <div class="standings-filters">
           <button class="standings-filter ${type === "liga" ? "active" : ""}"
             data-competition="liga">Liga Portugal</button>
           <button class="standings-filter ${type === "champions" ? "active" : ""}"
@@ -679,35 +679,42 @@ async function loadStandings() {
       `;
 
       const table = teams.length ? `
-        <div class="list-card" style="overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;text-align:center;font-size:13px">
+        <div class="standings-table-wrap">
+          <table class="standings-table">
             <thead>
               <tr>
-                <th style="padding:10px 4px">#</th>
-                <th style="text-align:left;padding:10px 4px">Clube</th>
-                <th>J</th><th>V</th><th>E</th><th>D</th>
-                <th>GM-GS</th><th>Pts</th>
+                <th>#</th>
+                <th class="club-column">Clube</th>
+                <th>J</th>
+                <th>V</th>
+                <th>E</th>
+                <th>D</th>
+                <th>GM-GS</th>
+                <th>Pts</th>
               </tr>
             </thead>
             <tbody>
               ${teams.map(team => {
                 const sporting = Number(team.team?.id) === SPORTING_ID;
 
+                const crest = createTeamCrest(
+                  team.team,
+                  teamFallback(team.team)
+                );
+
                 return `
-                  <tr style="
-                    font-weight:${sporting ? "bold" : "normal"};
-                    background:${sporting ? "#e4f4e9" : "transparent"};
-                    border-top:1px solid #ddd">
-                    <td style="padding:11px 4px">${team.position ?? "—"}</td>
-                    <td style="text-align:left;padding:11px 4px">
-                      ${team.team?.name || "—"}
+                  <tr class="${sporting ? "sporting-row" : ""}">
+                    <td class="position-cell">${team.position ?? "—"}</td>
+                    <td class="club-cell">
+                      <span class="standing-crest" data-team-id="${team.team?.id ?? ""}"></span>
+                      <span>${team.team?.name || "—"}</span>
                     </td>
                     <td>${team.played ?? 0}</td>
                     <td>${team.wins ?? 0}</td>
                     <td>${team.draws ?? 0}</td>
                     <td>${team.losses ?? 0}</td>
                     <td>${team.scoresFor ?? 0}-${team.scoresAgainst ?? 0}</td>
-                    <td>${team.points ?? 0}</td>
+                    <td class="points-cell">${team.points ?? 0}</td>
                   </tr>
                 `;
               }).join("")}
@@ -731,6 +738,18 @@ async function loadStandings() {
         </p>
       `;
 
+      teams.forEach(team => {
+        const crestContainer = panel.querySelector(
+          `.standing-crest[data-team-id="${team.team?.id ?? ""}"]`
+        );
+
+        if (crestContainer) {
+          crestContainer.appendChild(
+            createTeamCrest(team.team, teamFallback(team.team))
+          );
+        }
+      });
+
       panel.querySelectorAll(".standings-filter").forEach(button => {
         button.addEventListener("click", () => {
           renderTable(button.dataset.competition);
@@ -741,10 +760,11 @@ async function loadStandings() {
     renderTable("liga");
 
   } catch (error) {
-    console.error(error);
+    console.error("Erro nas classificações:", error);
     panel.innerHTML = "<p>Não foi possível carregar as classificações.</p>";
   }
 }
+
 
 document.querySelectorAll(".filter").forEach(button => {
   button.addEventListener("click", () => {
