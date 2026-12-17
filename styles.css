@@ -2737,7 +2737,105 @@ img {
     height: 22px;
   }
 }
+/* SPORTING EM DIRETO */
 
+.live-match-card {
+  padding: 20px;
+  margin-bottom: 14px;
+  background: linear-gradient(145deg, #073d2b, #06271d);
+  border: 1px solid rgba(197, 164, 94, 0.35);
+  border-radius: 17px;
+  color: #fff;
+  box-shadow: 0 9px 24px rgba(0, 35, 23, 0.18);
+}
+
+.live-match-card .eyebrow {
+  color: #c5a45e;
+}
+
+.live-scoreline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.live-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  text-align: center;
+}
+
+.live-team strong {
+  color: #fff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.live-team .team-crest {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  background: #fff;
+}
+
+.live-score {
+  color: #fff;
+  font-size: 30px;
+  font-weight: 900;
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+.live-details {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,.13);
+  color: #e4c77e;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.live-status {
+  background: #b32626;
+  color: #fff;
+}
+
+.live-card-details {
+  margin-top: 10px;
+  color: rgba(255,255,255,.7);
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .live-match-card {
+    padding: 16px 12px;
+  }
+
+  .live-scoreline {
+    gap: 6px;
+  }
+
+  .live-score {
+    font-size: 25px;
+  }
+
+  .live-team strong {
+    font-size: 10px;
+  }
+
+  .live-team .team-crest {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+}
 
 
 
