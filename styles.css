@@ -2361,6 +2361,89 @@ img {
   }
 }
 
+/* =========================================
+   ALMA LEONINA — CORREÇÃO FINAL
+   ========================================= */
+
+/* 1. REMOVER OS EMOJIS DOS CARTÕES */
+
+#inicio .quick-card > span {
+  display: none !important;
+}
+
+/* Cartões editoriais sem ícones */
+
+#inicio .quick-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: 112px;
+  padding: 28px 18px 18px;
+  text-align: left;
+  background: linear-gradient(145deg, #0b4933, #06271d);
+  border: 1px solid rgba(197, 164, 94, .35);
+  border-radius: 15px;
+  box-shadow: 0 8px 22px rgba(0, 35, 23, .15);
+}
+
+#inicio .quick-card::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 18px;
+  width: 30px;
+  height: 1px;
+  background: #c5a45e;
+}
+
+#inicio .quick-card b {
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: .2px;
+}
+
+#inicio .quick-card small {
+  margin-top: 7px;
+  color: rgba(255,255,255,.65);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* 2. CINCO SEPARADORES SEM DESLIZAR */
+
+@media (max-width: 600px) {
+  .tabs {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    width: 100%;
+    padding: 7px 3px;
+    overflow: visible !important;
+    box-sizing: border-box;
+  }
+
+  .tabs .tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 43px;
+    padding: 5px 1px;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.15;
+    font-size: clamp(8px, 2.5vw, 11px);
+    flex: initial !important;
+  }
+}
+
+
 
 
 
