@@ -2520,6 +2520,56 @@ img {
   }
 }
 
+/* NAVEGAÇÃO SUPERIOR — ALINHAMENTO DOS 5 SEPARADORES */
+
+.tabs {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  max-width: 100%;
+  gap: 4px;
+  padding: 8px 6px;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: hidden !important;
+}
+
+.tabs .tab {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 2px;
+  margin: 0;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: normal !important;
+  overflow-wrap: normal;
+  word-break: normal;
+  line-height: 1.15;
+  font-size: clamp(8px, 2.6vw, 11px);
+  letter-spacing: -0.2px;
+  flex: none !important;
+}
+
+@media (max-width: 600px) {
+  .tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .tabs .tab {
+    padding-left: 1px;
+    padding-right: 1px;
+    font-size: clamp(8px, 2.5vw, 10px);
+  }
+}
+
+
 
 
 
