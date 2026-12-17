@@ -307,9 +307,7 @@ async function loadFixtures() {
       const f = upcoming[0];
       const date = formatDate(f.startTime);
 
-      const homeBadge = getFeaturedBadge(f.home);
-      const awayBadge = getFeaturedBadge(f.away);
-
+    
       const homeClass = isSportingTeam(f.home) ? "sporting" : "opponent";
       const awayClass = isSportingTeam(f.away) ? "sporting" : "opponent";
 
@@ -321,7 +319,7 @@ async function loadFixtures() {
 
         <div class="scoreline">
           <div class="club">
-            <div class="club-badge ${homeClass}">${homeBadge}</div>
+            <div class="club-badge ${homeClass}" id="featuredHomeBadge"></div>
             <strong>${f.home?.name || "Casa"}</strong>
           </div>
 
@@ -331,7 +329,7 @@ async function loadFixtures() {
           </div>
 
           <div class="club">
-            <div class="club-badge ${awayClass}">${awayBadge}</div>
+            <div class="club-badge ${awayClass}" id="featuredAwayBadge"></div>
             <strong>${f.away?.name || "Visitante"}</strong>
           </div>
         </div>
@@ -349,6 +347,15 @@ async function loadFixtures() {
           <span class="status">Próximo jogo</span>
         </div>
       `;
+      renderFeaturedCrest(
+  document.getElementById("featuredHomeBadge"),
+  f.home
+);
+
+renderFeaturedCrest(
+  document.getElementById("featuredAwayBadge"),
+  f.away
+);
 
       updateFeaturedCountdown(f.startTime);
     }
