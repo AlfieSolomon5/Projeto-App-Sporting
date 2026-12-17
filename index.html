@@ -20,7 +20,16 @@
 
 <header class="topbar">
   <div class="brand">
-    <img class="crest" src="sporting-logo.png" alt="Sporting Clube de Portugal">
+    <img
+  class="crest"
+  src="sporting-logo.png"
+  alt="Sporting Clube de Portugal"
+  role="button"
+  tabindex="0"
+  onclick="document.querySelector('[data-tab=inicio]').click()"
+  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"
+  style="cursor:pointer"
+>
     <div>
       <strong>SPORTING CP</strong>
       <small>SPORTING CLUBE DE PORTUGAL</small>
