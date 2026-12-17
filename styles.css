@@ -2210,6 +2210,133 @@ img {
     transition-duration: .01ms !important;
   }
 }
+/* =========================================
+   ALMA LEONINA — CARTÕES EDITORIAIS PREMIUM
+   ========================================= */
+
+#inicio .quick-card,
+#inicio .quick-link,
+#inicio .shortcut-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: 112px;
+  padding: 22px 20px;
+  overflow: hidden;
+
+  background:
+    linear-gradient(145deg, #0b4933 0%, #062c20 100%);
+
+  border: 1px solid rgba(197, 166, 96, 0.25);
+  border-radius: 17px;
+
+  box-shadow:
+    0 8px 24px rgba(0, 35, 23, 0.13),
+    inset 0 1px 0 rgba(255,255,255,0.07);
+
+  color: #ffffff;
+  text-decoration: none;
+
+  transition:
+    transform .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+/* Remover ícones e elementos decorativos */
+
+#inicio .quick-card > svg,
+#inicio .quick-link > svg,
+#inicio .shortcut-card > svg,
+#inicio .quick-card .icon,
+#inicio .quick-link .icon,
+#inicio .shortcut-card .icon {
+  display: none !important;
+}
+
+/* Títulos dos cartões */
+
+#inicio .quick-card strong,
+#inicio .quick-link strong,
+#inicio .shortcut-card strong,
+#inicio .quick-card h3,
+#inicio .quick-link h3,
+#inicio .shortcut-card h3 {
+  margin: 0;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  line-height: 1.25;
+}
+
+/* Pequeno detalhe dourado */
+
+#inicio .quick-card::before,
+#inicio .quick-link::before,
+#inicio .shortcut-card::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 20px;
+  width: 30px;
+  height: 1px;
+  background: #c5a45e;
+  opacity: .85;
+}
+
+/* Numeração editorial, se já existir */
+
+#inicio .quick-card small,
+#inicio .quick-link small,
+#inicio .shortcut-card small {
+  margin-top: 9px;
+  color: rgba(255,255,255,.62);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+/* Interação */
+
+#inicio .quick-card:active,
+#inicio .quick-link:active,
+#inicio .shortcut-card:active {
+  transform: scale(.975);
+  border-color: rgba(197, 166, 96, .65);
+}
+
+/* Telemóveis */
+
+@media (max-width: 600px) {
+  #inicio .quick-card,
+  #inicio .quick-link,
+  #inicio .shortcut-card {
+    min-height: 105px;
+    padding: 20px 16px;
+    border-radius: 15px;
+  }
+
+  #inicio .quick-card::before,
+  #inicio .quick-link::before,
+  #inicio .shortcut-card::before {
+    left: 16px;
+    top: 15px;
+  }
+
+  #inicio .quick-card strong,
+  #inicio .quick-link strong,
+  #inicio .shortcut-card strong,
+  #inicio .quick-card h3,
+  #inicio .quick-link h3,
+  #inicio .shortcut-card h3 {
+    font-size: 17px;
+  }
+}
 
 
 
