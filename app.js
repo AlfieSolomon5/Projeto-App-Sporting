@@ -158,14 +158,50 @@ function isSportingTeam(team) {
     teamName === "sporting clube de portugal";
 }
 
-// Os emblemas SCP e ADV são utilizados apenas no Jogo em Destaque.
-function getFeaturedBadge(team) {
-  return isSportingTeam(team) ? "SCP" : "ADV";
+
+function createTeamCrest(team, fallback = "—") {
+  const wrapper = document.createElement("span");
+  wrapper.className = "team-crest";
+
+  const crest = team?.crest;
+
+  if (crest && /^https:\/\/.+/i.test(crest)) {
+    const image = document.createElement("img");
+    image.src = crest;
+    image.alt = `Emblema ${team?.name || "da equipa"}`;
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+
+    image.onerror = () => {
+      wrapper.textContent = fallback;
+      image.remove();
+    };
+
+    wrapper.appendChild(image);
+  } else {
+    wrapper.textContent = fallback;
+  }
+
+  return wrapper;
+}
+
+function teamFallback(team) {
+  const name = team?.name || "";
+  return isSportingTeam(team)
+    ? "SCP"
+    : (name.slice(0, 3).toUpperCase() || "—");
+}
+
+function renderFeaturedCrest(container, team) {
+  if (!container) return;
+
+  container.textContent = "";
+  container.appendChild(createTeamCrest(team, teamFallback(team)));
 }
 
 function createFixtureCard(fixture) {
-  const home = fixture.home?.name || "Casa";
-  const away = fixture.away?.name || "Visitante";
+  const home = fixture.home || {};
+  const away = fixture.away || {};
   const date = formatDate(fixture.startTime);
   const competition = fixture.league?.name || "Futebol";
 
@@ -179,8 +215,26 @@ function createFixtureCard(fixture) {
   const info = document.createElement("div");
   info.className = "fixture-info";
 
-  const teams = document.createElement("b");
-  teams.textContent = `${home} vs ${away}`;
+  const teams = document.createElement("div");
+  teams.style.display = "flex";
+  teams.style.alignItems = "center";
+  teams.style.flexWrap = "wrap";
+  teams.style.gap = "7px";
+  teams.style.fontWeight = "bold";
+
+  const homeCrest = createTeamCrest(home, teamFallback(home));
+  const homeName = document.createElement("span");
+  homeName.textContent = home.name || "Casa";
+
+  const separator = document.createElement("span");
+  separator.textContent = "vs";
+  separator.style.opacity = "0.55";
+
+  const awayCrest = createTeamCrest(away, teamFallback(away));
+  const awayName = document.createElement("span");
+  awayName.textContent = away.name || "Visitante";
+
+  teams.append(homeCrest, homeName, separator, awayCrest, awayName);
 
   const details = document.createElement("small");
   details.textContent = `${competition} · ${date.time}`;
@@ -194,6 +248,7 @@ function createFixtureCard(fixture) {
   card.append(datebox, info, status);
   return card;
 }
+
 let featuredCountdownTimer = null;
 
 function updateFeaturedCountdown(startTime) {
