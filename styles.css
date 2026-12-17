@@ -2443,6 +2443,84 @@ img {
   }
 }
 
+/* CLASSIFICAÇÃO — AJUSTE DE ESPAÇAMENTO E TEXTO */
+
+#classificacao {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 16px 12px;
+  overflow: hidden;
+}
+
+#classificacao * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+#classificacao .section-header {
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#classificacao h2,
+#classificacao h3 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+#classificacao .competition-card,
+#classificacao .standing-card,
+#classificacao .table-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  overflow-x: auto;
+  border-radius: 14px;
+}
+
+#classificacao table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+#classificacao th,
+#classificacao td {
+  padding: 9px 5px;
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+#classificacao th:first-child,
+#classificacao td:first-child {
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  #classificacao {
+    padding: 14px 9px;
+  }
+
+  #classificacao h2 {
+    font-size: 19px;
+  }
+
+  #classificacao th,
+  #classificacao td {
+    padding: 8px 3px;
+    font-size: 10px;
+  }
+}
+
+
 
 
 
