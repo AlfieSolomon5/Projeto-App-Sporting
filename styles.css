@@ -3245,7 +3245,24 @@ img {
   letter-spacing: 1px;
   white-space: nowrap;
 }
-
+/* TREINADOR — ACABAMENTO PREMIUM */
+.coach-card .player-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 105px;
+  width: auto;
+  padding: 6px 12px;
+  margin: 0 auto;
+  border: 1px solid #c5a45e;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #c5a45e, #a88743);
+  color: #06271d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
 
 
 
