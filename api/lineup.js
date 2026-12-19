@@ -20,17 +20,31 @@ async function apiRequest(path) {
   return result.response || [];
 }
 
+
 async function getLastFixture() {
+  const today = new Date();
+  const from = new Date(today);
+
+  from.setDate(from.getDate() - 180);
+
+  const dateFrom = from.toISOString().slice(0, 10);
+  const dateTo = today.toISOString().slice(0, 10);
+
   const fixtures = await apiRequest(
-    `/fixtures?team=${SPORTING_ID}&last=1`
+    `/fixtures?team=${SPORTING_ID}&season=2026&from=${dateFrom}&to=${dateTo}`
   );
 
-  const finished = fixtures.filter(f =>
-    ["FT", "AET", "PEN"].includes(f.fixture?.status?.short)
-  );
+  const finished = fixtures
+    .filter(f =>
+      ["FT", "AET", "PEN"].includes(f.fixture?.status?.short)
+    )
+    .sort((a, b) =>
+      new Date(b.fixture.date) - new Date(a.fixture.date)
+    );
 
   return finished[0] || null;
 }
+
 
 function normalizeTeam(lineup, players, fixtureTeam) {
   const teamPlayers = players?.players || [];
