@@ -8,6 +8,15 @@ const COMPETITIONS = {
 
 const SPORTING_ID = 56761;
 
+// Cache em memória para reduzir pedidos à API.
+const apiCache = new Map();
+
+const CACHE_TIMES = {
+  matches: 5 * 60 * 1000,
+  standings: 30 * 60 * 1000,
+  stale: 24 * 60 * 60 * 1000
+};
+
 function isSporting(team) {
   const name = (team?.name || "").trim().toLowerCase();
   const shortName = (team?.shortName || "").trim().toLowerCase();
@@ -77,22 +86,95 @@ function normalizeStanding(row, index) {
   };
 }
 
-async function apiRequest(path) {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: {
-      "X-Auth-Token": process.env.FOOTBALL_DATA_API_KEY
-    }
-  });
+async function apiRequest(path, cacheTime = CACHE_TIMES.matches) {
+  const now = Date.now();
+  const cached = apiCache.get(path);
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      result.message || `Erro da API (${response.status})`
-    );
+  // Se os dados ainda estiverem dentro do prazo, não chamar a API.
+  if (cached && now - cached.time < cacheTime) {
+    return cached.data;
   }
 
-  return result;
+  // Evitar chamadas simultâneas iguais.
+  if (cached?.pending) {
+    return cached.pending;
+  }
+
+  const request = (async () => {
+    try {
+      const response = await fetch(`${API_URL}${path}`, {
+        headers: {
+          "X-Auth-Token": process.env.FOOTBALL_DATA_API_KEY
+        }
+      });
+
+      const text = await response.text();
+
+      let result;
+
+      try {
+        result = text ? JSON.parse(text) : {};
+      } catch {
+        result = {};
+      }
+
+      if (!response.ok) {
+        const error = new Error(
+          result.message ||
+          (response.status === 429
+            ? "Limite de pedidos da football-data.org atingido."
+            : `Erro da API (${response.status})`)
+        );
+
+        error.status = response.status;
+        throw error;
+      }
+
+      apiCache.set(path, {
+        data: result,
+        time: Date.now()
+      });
+
+      return result;
+
+    } catch (error) {
+      // Se a API falhar, aproveitar dados anteriores até 24 horas.
+      const previous = apiCache.get(path);
+
+      if (
+        previous?.data &&
+        Date.now() - previous.time < CACHE_TIMES.stale
+      ) {
+        console.warn(
+          "A usar dados em cache devido a falha da football-data.org:",
+          error.message
+        );
+
+        return previous.data;
+      }
+
+      throw error;
+    }
+  })();
+
+  apiCache.set(path, {
+    ...cached,
+    pending: request
+  });
+
+  try {
+    return await request;
+  } finally {
+    const current = apiCache.get(path);
+
+    if (current?.pending === request) {
+      if (current.data) {
+        delete current.pending;
+      } else {
+        apiCache.delete(path);
+      }
+    }
+  }
 }
 
 function dateString(date) {
@@ -116,7 +198,8 @@ async function getFixtures(type) {
   const competitions = await Promise.all(
     Object.keys(COMPETITIONS).map(async code => {
       const result = await apiRequest(
-        `/competitions/${code}/matches?dateFrom=${dateFrom}&dateTo=${dateTo}`
+        `/competitions/${code}/matches?dateFrom=${dateFrom}&dateTo=${dateTo}`,
+        CACHE_TIMES.matches
       );
 
       return result.matches || [];
@@ -143,7 +226,8 @@ async function getFixtures(type) {
 
 async function getStandings(code) {
   const result = await apiRequest(
-    `/competitions/${code}/standings`
+    `/competitions/${code}/standings`,
+    CACHE_TIMES.standings
   );
 
   const tables = result.standings || [];
@@ -154,8 +238,6 @@ async function getStandings(code) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
-
   if (req.method !== "GET") {
     return res.status(405).json({
       error: "Método não permitido."
@@ -172,23 +254,31 @@ module.exports = async function handler(req, res) {
     const { action, type } = req.query;
 
     if (action === "live") {
-      res.setHeader("Cache-Control", "s-maxage=60");
+      res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+
       const matches = await getFixtures("upcoming");
       const data = matches.filter(m => m.status.type === "inprogress");
+
       return res.status(200).json({ data });
     }
 
     if (action === "fixtures") {
+      res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+
       const data = await getFixtures(type);
       return res.status(200).json({ data });
     }
 
     if (action === "standings") {
+      res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=3600");
+
       const data = await getStandings("PPL");
       return res.status(200).json({ data });
     }
 
     if (action === "champions") {
+      res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=3600");
+
       const data = await getStandings("CL");
       return res.status(200).json({ data });
     }
@@ -200,7 +290,9 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     console.error("Erro football-data.org:", error);
 
-    return res.status(500).json({
+    const status = error.status === 429 ? 429 : 500;
+
+    return res.status(status).json({
       error: error.message || "Não foi possível carregar os dados."
     });
   }
