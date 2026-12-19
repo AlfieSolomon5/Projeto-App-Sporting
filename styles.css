@@ -3648,6 +3648,62 @@ img {
   }
 }
 
+/* DIA DE JOGO — VERSÃO COMPACTA */
+
+#dayGameStartingXI,
+#dayGameSubstitutes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+#dayGameStartingXI .day-game-rating-card,
+#dayGameSubstitutes .day-game-rating-card {
+  min-height: 70px;
+  padding: 9px;
+  grid-template-columns: 35px minmax(0, 1fr) 46px;
+  gap: 6px;
+  border-radius: 13px;
+}
+
+#dayGameStartingXI .day-game-rating-number,
+#dayGameSubstitutes .day-game-rating-number {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+#dayGameStartingXI .day-game-rating-name b,
+#dayGameSubstitutes .day-game-rating-name b {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+#dayGameStartingXI .day-game-rating-name small,
+#dayGameSubstitutes .day-game-rating-name small {
+  font-size: 8px;
+}
+
+#dayGameStartingXI .day-game-rating-value,
+#dayGameSubstitutes .day-game-rating-value {
+  min-width: 44px;
+  min-height: 43px;
+  border-radius: 10px;
+}
+
+#dayGameStartingXI .day-game-rating-value strong,
+#dayGameSubstitutes .day-game-rating-value strong {
+  font-size: 18px;
+}
+
+#dayGameChanges {
+  gap: 6px;
+}
+
+.day-game-change {
+  padding: 9px 12px;
+}
+
 
 
 
