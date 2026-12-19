@@ -1060,12 +1060,7 @@ async function loadDayGame() {
         </div>
       `).join("");
 
-    // Cartões do onze inicial
-    document.getElementById("dayGameStartingXI").innerHTML =
-      startingXI.map(player => {
-        const stats = statsById.get(String(player.player_id));
-        return stats ? dayGameRatingCard(stats) : "";
-      }).join("");
+    
 
     // Cartões dos suplentes
     const substitutes = [
