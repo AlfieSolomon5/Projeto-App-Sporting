@@ -1,0 +1,165 @@
+
+const API_URL = "https://v3.football.api-sports.io";
+const SPORTING_ID = 228;
+
+async function apiRequest(path) {
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: {
+      "x-apisports-key": process.env.API_FOOTBALL_KEY
+    }
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || Object.keys(result.errors || {}).length) {
+    throw new Error(
+      JSON.stringify(result.errors || `Erro da API (${response.status})`)
+    );
+  }
+
+  return result.response || [];
+}
+
+async function getLastFixture() {
+  const fixtures = await apiRequest(
+    `/fixtures?team=${SPORTING_ID}&last=1`
+  );
+
+  const finished = fixtures.filter(f =>
+    ["FT", "AET", "PEN"].includes(f.fixture?.status?.short)
+  );
+
+  return finished[0] || null;
+}
+
+function normalizeTeam(lineup, players, fixtureTeam) {
+  const teamPlayers = players?.players || [];
+
+  function normalizePlayer(item, isStarter) {
+    const stats = item.statistics?.[0] || {};
+
+    return {
+      id: item.player?.id || null,
+      name: item.player?.name || "Jogador",
+      number: item.player?.number ?? null,
+      position: item.player?.pos || "",
+      photo: item.player?.photo || null,
+      rating: stats.games?.rating
+        ? Number(stats.games.rating)
+        : null,
+      captain: Boolean(stats.games?.captain),
+      starter: isStarter
+    };
+  }
+
+  return {
+    id: fixtureTeam?.id || lineup?.team?.id || null,
+    name: fixtureTeam?.name || lineup?.team?.name || "Equipa",
+    logo: fixtureTeam?.logo || lineup?.team?.logo || null,
+    formation: lineup?.formation || null,
+    coach: lineup?.coach || null,
+    startingXI: (lineup?.startXI || []).map(p =>
+      normalizePlayer(p, true)
+    ),
+    substitutes: (lineup?.substitutes || []).map(p =>
+      normalizePlayer(p, false)
+    )
+  };
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader(
+    "Cache-Control",
+    "s-maxage=3600, stale-while-revalidate=3600"
+  );
+
+  if (req.method !== "GET") {
+    return res.status(405).json({
+      error: "Método não permitido."
+    });
+  }
+
+  if (!process.env.API_FOOTBALL_KEY) {
+    return res.status(500).json({
+      error: "A chave da API-Football não está configurada."
+    });
+  }
+
+  try {
+    const fixture = await getLastFixture();
+
+    if (!fixture) {
+      return res.status(200).json({
+        available: false,
+        message: "Ainda não foi encontrado um jogo terminado do Sporting."
+      });
+    }
+
+    const fixtureId = fixture.fixture.id;
+
+    const [lineups, playerStats, events] = await Promise.all([
+      apiRequest(`/fixtures/lineups?fixture=${fixtureId}`),
+      apiRequest(`/fixtures/players?fixture=${fixtureId}`),
+      apiRequest(`/fixtures/events?fixture=${fixtureId}`)
+    ]);
+
+    const homeLineup = lineups.find(
+      item => item.team?.id === fixture.teams?.home?.id
+    );
+
+    const awayLineup = lineups.find(
+      item => item.team?.id === fixture.teams?.away?.id
+    );
+
+    const homePlayers = playerStats.find(
+      item => item.team?.id === fixture.teams?.home?.id
+    );
+
+    const awayPlayers = playerStats.find(
+      item => item.team?.id === fixture.teams?.away?.id
+    );
+
+    const substitutions = events
+      .filter(event => event.type === "subst")
+      .map(event => ({
+        team: event.team?.name || "",
+        minute: event.time?.elapsed ?? null,
+        extra: event.time?.extra ?? null,
+        playerOut: event.player?.name || "",
+        playerIn: event.assist?.name || ""
+      }));
+
+    return res.status(200).json({
+      available: true,
+      fixture: {
+        id: fixtureId,
+        date: fixture.fixture.date,
+        status: fixture.fixture.status?.long,
+        home: fixture.teams?.home,
+        away: fixture.teams?.away,
+        goals: fixture.goals
+      },
+      lineupsAvailable: lineups.length > 0,
+      ratingsAvailable: playerStats.length > 0,
+      home: normalizeTeam(
+        homeLineup,
+        homePlayers,
+        fixture.teams?.home
+      ),
+      away: normalizeTeam(
+        awayLineup,
+        awayPlayers,
+        fixture.teams?.away
+      ),
+      substitutions
+    });
+
+  } catch (error) {
+    console.error("Erro API-Football:", error);
+
+    return res.status(500).json({
+      error: "Não foi possível carregar os dados do Dia de Jogo.",
+      details: error.message
+    });
+  }
+};
