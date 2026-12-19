@@ -882,3 +882,229 @@ loadNews();
 
 // Atualização automática a cada 15 minutos
 setInterval(loadNews, 900000);
+
+// ==========================================
+// DIA DE JOGO — STRIKERAPI
+// ==========================================
+
+function dayGameEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function dayGameMinutes(player) {
+  if (player.minute_on === null || player.minute_on === undefined) {
+    return 0;
+  }
+
+  const end = player.minute_off ?? 90;
+  return Math.max(0, end - player.minute_on);
+}
+
+function dayGamePlayerCard(player, stats = null) {
+  const number = player.jersey || stats?.jersey || "—";
+  const name = player.name || stats?.name || "Jogador";
+  const minutes = stats ? dayGameMinutes(stats) : null;
+
+  const goals = stats?.goals || player.goals || 0;
+  const assists = stats?.assists || player.assists || 0;
+  const shots = stats?.shots || 0;
+  const shotsOnTarget = stats?.shots_on_target || 0;
+  const yellowCards = stats?.yellow_cards || player.yellow_cards || 0;
+
+  return `
+    <article class="day-game-player">
+      <div class="day-game-player-top">
+        <span class="day-game-number">${dayGameEscape(number)}</span>
+        <div class="day-game-player-name">
+          <b>${dayGameEscape(name)}</b>
+          <small>${minutes !== null ? `${minutes} minutos` : "Suplente não utilizado"}</small>
+        </div>
+      </div>
+      ${stats ? `
+        <div class="day-game-player-metrics">
+          <span>⚽ ${goals} golos</span>
+          <span>🎯 ${assists} assist.</span>
+          <span>Remates ${shots}</span>
+          <span>À baliza ${shotsOnTarget}</span>
+          ${yellowCards ? `<span>🟨 ${yellowCards}</span>` : ""}
+        </div>
+      ` : ""}
+    </article>
+  `;
+}
+
+async function loadDayGame() {
+  const status = document.getElementById("dayGameStatus");
+  const content = document.getElementById("dayGameContent");
+
+  if (!status || !content) return;
+
+  try {
+    const response = await fetch("/api/striker-day");
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !result.available) {
+      throw new Error(result.error || result.message || "Ficha do jogo indisponível.");
+    }
+
+    const game = result.game;
+    const sportingLineup = (result.lineups?.lineups || []).find(
+      team => String(team.team_id) === "2250" || team.abbrev === "SCP"
+    );
+
+    if (!sportingLineup) {
+      throw new Error("Não foi encontrada a formação do Sporting.");
+    }
+
+    const players = result.statistics?.players || [];
+    const sportingPlayers = players.filter(
+      player => String(player.team_id) === "2250"
+    );
+
+    const statsById = new Map(
+      sportingPlayers.map(player => [String(player.player_id), player])
+    );
+
+    const startingXI = sportingLineup.starting_xi || [];
+    const usedSubs = sportingLineup.substitutes_used || [];
+    const unusedSubs = sportingLineup.unused_substitutes || [];
+
+    const date = new Date(game.date + "T12:00:00");
+
+    const dateText = date.toLocaleDateString("pt-PT", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+    status.hidden = true;
+    content.hidden = false;
+
+    // Resultado do jogo
+    document.getElementById("dayGameMatch").innerHTML = `
+      <div class="day-game-result">
+        <span>${dayGameEscape(game.home.name)}</span>
+        <strong>${game.home.score} - ${game.away.score}</strong>
+        <span>${dayGameEscape(game.away.name)}</span>
+      </div>
+      <p class="day-game-match-info">
+        ${dayGameEscape(dateText)} · ${dayGameEscape(game.competition || "Primeira Liga")}
+        ${game.venue ? ` · ${dayGameEscape(game.venue)}` : ""}
+      </p>
+    `;
+
+    // Treinador — a API não fornece este campo
+    document.getElementById("dayGameCoach").innerHTML = `
+      <p class="small-muted">Treinador: informação não disponibilizada na ficha da API.</p>
+    `;
+
+    // Formação
+    document.getElementById("dayGameFormationLabel").textContent =
+      `FORMAÇÃO TÁTICA · ${sportingLineup.formation || "—"}`;
+
+    const pitchRows = [
+      [9, 10, 11],
+      [7, 4, 8],
+      [3, 5, 6, 2],
+      [1]
+    ];
+
+    document.getElementById("dayGamePitchPlayers").innerHTML =
+      pitchRows.map(row => `
+        <div class="player-row">
+          ${row.map(place => {
+            const player = startingXI.find(
+              item => Number(item.formation_place) === place
+            );
+
+            return player ? `
+              <i title="${dayGameEscape(player.name)}">
+                ${dayGameEscape(player.jersey)}
+                <small>${dayGameEscape(player.name)}</small>
+              </i>
+            ` : "<i>—</i>";
+          }).join("")}
+        </div>
+      `).join("");
+
+    // Onze inicial
+    document.getElementById("dayGameStartingXI").innerHTML =
+      startingXI.map(player =>
+        dayGamePlayerCard(
+          player,
+          statsById.get(String(player.player_id))
+        )
+      ).join("");
+
+    // Suplentes utilizados e não utilizados
+    const substitutesHTML = [
+      ...usedSubs.map(player => ({
+        ...player,
+        used: true
+      })),
+      ...unusedSubs.map(player => ({
+        ...player,
+        used: false
+      }))
+    ];
+
+    document.getElementById("dayGameSubstitutes").innerHTML =
+      substitutesHTML.map(player => {
+        const stats = statsById.get(String(player.player_id));
+        return dayGamePlayerCard(
+          player,
+          player.used ? stats : null
+        );
+      }).join("");
+
+    // Substituições
+    const changes = (result.statistics?.key_events || []).filter(event =>
+      event.type === "substitution" &&
+      String(event.team_id) === "2250"
+    );
+
+    document.getElementById("dayGameChanges").innerHTML =
+      changes.length
+        ? changes.map(event => `
+            <div class="day-game-change">
+              <strong>${event.minute}'</strong>
+              <span>
+                <b>↑ ${dayGameEscape(event.player)}</b>
+                <small>↓ ${dayGameEscape(event.player2 || "—")}</small>
+              </span>
+            </div>
+          `).join("")
+        : "<p class='small-muted'>Sem substituições registadas.</p>";
+
+    // Estatísticas individuais
+    document.getElementById("dayGamePlayerStats").innerHTML =
+      sportingPlayers
+        .filter(player =>
+          player.starter ||
+          player.minute_on !== null && player.minute_on !== undefined
+        )
+        .sort((a, b) => dayGameMinutes(b) - dayGameMinutes(a))
+        .map(player => dayGamePlayerCard(player, player))
+        .join("");
+
+  } catch (error) {
+    console.error("Erro Dia de Jogo:", error);
+
+    status.hidden = false;
+    content.hidden = true;
+    status.innerHTML = `
+      <div>👕</div>
+      <h3>Ficha do jogo indisponível</h3>
+      <p>${dayGameEscape(error.message)}</p>
+    `;
+  }
+}
+
+// Carregar a ficha do último jogo
+loadDayGame();
