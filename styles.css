@@ -3233,7 +3233,18 @@ img {
 #equipa .player-photo img + span {
   display: none;
 }
-
+/* CARTÃO DO TREINADOR */
+.coach-card .player-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 105px;
+  width: auto;
+  padding: 6px 12px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
 
 
 
