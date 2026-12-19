@@ -25,7 +25,7 @@ async function strikerRequest(endpoint, params) {
 module.exports = async function handler(req, res) {
   res.setHeader(
     "Cache-Control",
-    "s-maxage=21600, stale-while-revalidate=21600"
+    "s-maxage=86400, stale-while-revalidate=86400"
   );
 
   if (req.method !== "GET") {
