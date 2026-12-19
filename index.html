@@ -640,6 +640,8 @@
       </div>
     </div>
 
+   
+    <!-- DIA DE JOGO -->
     <div class="section-heading">
       <div>
         <p class="eyebrow">DIA DE JOGO</p>
@@ -647,24 +649,69 @@
       </div>
     </div>
 
-    <div class="empty-state">
+    <div id="dayGameStatus" class="empty-state">
       <div>👕</div>
-      <h3>Equipa do próximo jogo</h3>
-      <p>Consulta aqui a formação, os titulares, os suplentes, o treinador e as substituições quando a ficha do encontro estiver disponível.</p>
+      <h3>A carregar ficha do jogo...</h3>
+      <p>Estamos a consultar os dados do último encontro do Sporting.</p>
     </div>
 
-    <div class="lineup-placeholder">
-      <div class="pitch-label">FORMAÇÃO TÁTICA</div>
-      <div class="pitch">
-        <div class="center-circle"></div>
-        <div class="player-row"><i>—</i><i>—</i><i>—</i></div>
-        <div class="player-row"><i>—</i><i>—</i><i>—</i><i>—</i></div>
-        <div class="player-row"><i>—</i><i>—</i><i>—</i></div>
-        <div class="player-row"><i>—</i></div>
+    <div id="dayGameContent" hidden>
+
+      <!-- RESULTADO E INFORMAÇÃO DO JOGO -->
+      <div id="dayGameMatch" class="day-game-match"></div>
+
+      <!-- TREINADOR -->
+      <div id="dayGameCoach" class="day-game-coach"></div>
+
+      <!-- FORMAÇÃO TÁTICA -->
+      <div class="lineup-placeholder">
+        <div class="pitch-label" id="dayGameFormationLabel">
+          FORMAÇÃO TÁTICA
+        </div>
+
+        <div class="pitch" id="dayGamePitch">
+          <div class="center-circle"></div>
+          <div id="dayGamePitchPlayers"></div>
+        </div>
       </div>
+
+      <!-- ONZE INICIAL -->
+      <div class="day-game-section">
+        <h3>Onze inicial</h3>
+        <div id="dayGameStartingXI" class="day-game-players"></div>
+      </div>
+
+      <!-- SUPLENTES -->
+      <div class="day-game-section">
+        <h3>Suplentes</h3>
+        <div id="dayGameSubstitutes" class="day-game-players"></div>
+      </div>
+
+      <!-- SUBSTITUIÇÕES -->
+      <div class="day-game-section">
+        <h3>Substituições</h3>
+        <div id="dayGameChanges" class="day-game-changes"></div>
+      </div>
+
+      <!-- ESTATÍSTICAS INDIVIDUAIS -->
+      <div class="day-game-section">
+        <h3>Desempenho dos jogadores</h3>
+        <p class="small-muted">
+          Estatísticas individuais do último encontro.
+        </p>
+        <div id="dayGamePlayerStats" class="day-game-stats"></div>
+      </div>
+
+      <p class="day-game-disclaimer">
+        Os dados apresentados dependem da disponibilidade da ficha estatística.
+        A Pontuação Sporting, quando apresentada, será uma avaliação própria
+        e não uma classificação oficial.
+      </p>
+
     </div>
 
   </section>
+
 
   <!-- NOTÍCIAS -->
 
