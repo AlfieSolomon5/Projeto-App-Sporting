@@ -13,7 +13,6 @@ module.exports = async function handler(req, res) {
 
   const names = [
     "Kaique",
-    "Goncalo Inacio",
     "Luis Suarez"
   ];
 
@@ -25,21 +24,19 @@ module.exports = async function handler(req, res) {
           encodeURIComponent(name);
 
         const response = await fetch(url);
-
-        if (!response.ok) {
-          throw new Error(`Erro ao pesquisar ${name}`);
-        }
-
         const result = await response.json();
-        const player = result.player?.[0];
+
+        const matches = (result.player || []).map(player => ({
+          name: player.strPlayer,
+          team: player.strTeam,
+          cutout: player.strCutout,
+          thumb: player.strThumb,
+          sporting: player.strTeam === "Sporting CP"
+        }));
 
         return {
           searched: name,
-          found: !!player,
-          name: player?.strPlayer || null,
-          team: player?.strTeam || null,
-          cutout: player?.strCutout || null,
-          thumb: player?.strThumb || null
+          matches
         };
       })
     );
