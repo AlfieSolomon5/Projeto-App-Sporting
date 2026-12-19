@@ -1122,19 +1122,7 @@ async function loadDayGame() {
           `).join("")
         : "<p class='small-muted'>Sem substituições registadas.</p>";
 
-    // A pontuação substitui a antiga lista de estatísticas.
-    const statsSection = document.getElementById("dayGamePlayerStats");
-
-    if (statsSection) {
-      statsSection.innerHTML = sportingPlayers
-        .filter(player =>
-          player.starter ||
-          (player.minute_on !== null && player.minute_on !== undefined)
-        )
-        .sort((a, b) => dayGameMinutes(b) - dayGameMinutes(a))
-        .map(dayGameRatingCard)
-        .join("");
-    }
+    
 
   } catch (error) {
     console.error("Erro Dia de Jogo:", error);
