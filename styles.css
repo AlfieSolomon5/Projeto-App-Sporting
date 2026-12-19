@@ -3733,6 +3733,29 @@ img {
   }
 }
 
+/* TIPOGRAFIA UNIFORME — INÍCIO E NOTÍCIAS */
+
+#inicio,
+#noticias {
+  font-family: inherit;
+}
+
+#inicio h1,
+#inicio h2,
+#inicio h3,
+#inicio p,
+#inicio b,
+#inicio small,
+#noticias h1,
+#noticias h2,
+#noticias h3,
+#noticias p,
+#noticias b,
+#noticias small,
+#noticias a {
+  font-family: inherit !important;
+}
+
 
 
 
