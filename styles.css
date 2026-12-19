@@ -3704,6 +3704,35 @@ img {
   padding: 9px 12px;
 }
 
+/* NAVEGAÇÃO — TIPOGRAFIA PREMIUM */
+
+.tabs .tab {
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: .15px;
+  line-height: 1.2;
+  color: #53665b;
+  text-transform: none;
+  transition: color .2s ease, background .2s ease;
+}
+
+.tabs .tab.active {
+  color: #075333 !important;
+  font-weight: 800 !important;
+  background: rgba(197,164,94,.12);
+  border-bottom: 2px solid #c5a45e;
+}
+
+@media (max-width: 600px) {
+  .tabs .tab {
+    font-size: 11px !important;
+    letter-spacing: -.15px;
+    padding: 8px 2px !important;
+    min-height: 46px;
+  }
+}
+
 
 
 
