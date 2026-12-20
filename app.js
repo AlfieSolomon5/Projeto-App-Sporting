@@ -1117,164 +1117,151 @@ async function loadDayGame() {
   if (!status || !content) return;
 
   try {
-    const response = await fetch("/api/striker-day");
+    // A ficha usa a API-Football para não consumir créditos da StrikerAPI.
+    const response = await fetch("/api/lineup");
     const result = await response.json();
 
-    if (!response.ok || !result.success || !result.available) {
+    if (!response.ok || !result.available || !result.fixture) {
       throw new Error(result.error || result.message || "Ficha do jogo indisponível.");
     }
 
-    const game = result.game;
-
-    const sportingLineup = (result.lineups?.lineups || []).find(
-      team => String(team.team_id) === "2250" || team.abbrev === "SCP"
+    const fixture = result.fixture;
+    const teams = [result.home, result.away].filter(Boolean);
+    const sporting = teams.find(team =>
+      Number(team.id) === 228 ||
+      /sporting clube de portugal|sporting cp/i.test(team.name || "")
     );
 
-    if (!sportingLineup) {
-      throw new Error("Não foi encontrada a formação do Sporting.");
-    }
-
-    const sportingPlayers = (result.statistics?.players || []).filter(
-      player => String(player.team_id) === "2250"
-    );
-
-    const statsById = new Map(
-      sportingPlayers.map(player => [String(player.player_id), player])
-    );
-
-    const startingXI = sportingLineup.starting_xi || [];
-    const usedSubs = sportingLineup.substitutes_used || [];
-    const unusedSubs = sportingLineup.unused_substitutes || [];
-
-    const date = new Date(game.date + "T12:00:00");
-
-    const dateText = date.toLocaleDateString("pt-PT", {
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    });
+    const date = fixture.date ? new Date(fixture.date) : null;
+    const dateText = date && !Number.isNaN(date.getTime())
+      ? date.toLocaleDateString("pt-PT", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        })
+      : "Data indisponível";
 
     status.hidden = true;
     content.hidden = false;
 
-    // Resultado
+    // Resultado e identificação do encontro.
     document.getElementById("dayGameMatch").innerHTML = `
       <div class="day-game-result">
-        <span>${dayGameEscape(game.home.name)}</span>
-        <strong>${game.home.score} - ${game.away.score}</strong>
-        <span>${dayGameEscape(game.away.name)}</span>
+        <span>${dayGameEscape(fixture.home?.name || "Casa")}</span>
+        <strong>${fixture.goals?.home ?? "—"} - ${fixture.goals?.away ?? "—"}</strong>
+        <span>${dayGameEscape(fixture.away?.name || "Visitante")}</span>
       </div>
       <p class="day-game-match-info">
-        ${dayGameEscape(dateText)} · Primeira Liga
+        ${dayGameEscape(dateText)} · ${dayGameEscape(fixture.competition || "Competição")}
       </p>
     `;
 
-    // Treinador
-    document.getElementById("dayGameCoach").innerHTML = `
-      <p class="small-muted">Treinador não disponibilizado pela fonte de dados.</p>
-    `;
+    const coachName = sporting?.coach?.name || sporting?.coach || "";
+    document.getElementById("dayGameCoach").innerHTML = coachName
+      ? `<p class="small-muted">Treinador · ${dayGameEscape(coachName)}</p>`
+      : "";
 
-    // Formação
-    document.getElementById("dayGameFormationLabel").textContent =
-      `ONZE INICIAL · ${sportingLineup.formation || "—"}`;
-
-    const pitchRows = [
-      [9, 10, 11],
-      [7, 4, 8],
-      [3, 5, 6, 2],
-      [1]
-    ];
-
-    document.getElementById("dayGamePitchPlayers").innerHTML =
-      pitchRows.map(row => `
-        <div class="player-row">
-          ${row.map(place => {
-            const player = startingXI.find(
-              item => Number(item.formation_place) === place
-            );
-
-            if (!player) return "";
-
-            const stats = statsById.get(String(player.player_id));
-            const rating = stats ? dayGameRating(stats) : null;
-
-            return `
-              <div class="day-game-pitch-player">
-                <span class="day-game-pitch-number">
-                  ${dayGameEscape(player.jersey || "—")}
-                </span>
-                <b>${dayGameEscape(player.name)}</b>
-                ${rating !== null ? `
-                  <small>${rating.toFixed(1)}</small>
-                ` : ""}
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `).join("");
-
-    
-
-    // Cartões dos suplentes
-    const substitutes = [
-      ...usedSubs.map(player => ({
-        ...player,
-        used: true
-      })),
-      ...unusedSubs.map(player => ({
-        ...player,
-        used: false
-      }))
-    ];
-
-    document.getElementById("dayGameSubstitutes").innerHTML =
-      substitutes.map(player => {
-        const stats = statsById.get(String(player.player_id));
-
-        if (!player.used || !stats) {
-          return `
-            <article class="day-game-rating-card day-game-unused">
-              <div class="day-game-rating-number">
-                ${dayGameEscape(player.jersey || "—")}
-              </div>
-              <div class="day-game-rating-name">
-                <b>${dayGameEscape(player.name)}</b>
-                <small>Não utilizado</small>
-              </div>
-              <div class="day-game-rating-value">
-                <strong>—</strong>
-              </div>
-            </article>
-          `;
-        }
-
-        return dayGameRatingCard(stats);
-      }).join("");
-
-    // Substituições
-    const changes = (result.statistics?.key_events || []).filter(event =>
-      event.type === "substitution" &&
-      String(event.team_id) === "2250"
+    const startingXI = sporting?.startingXI || [];
+    const substitutes = sporting?.substitutes || [];
+    const changes = (result.substitutions || []).filter(change =>
+      Number(change.teamId) === 228 ||
+      /sporting clube de portugal|sporting cp/i.test(change.team || "")
     );
 
+    const formationLabel = sporting?.formation
+      ? `ONZE INICIAL · ${sporting.formation}`
+      : "ONZE INICIAL";
+
+    document.getElementById("dayGameFormationLabel").textContent = formationLabel;
+
+    // Organiza os jogadores pelas coordenadas da formação; usa posições como alternativa.
+    let rows = [];
+    const withGrid = startingXI.filter(player =>
+      /^\\d+:\\d+$/.test(String(player.grid || ""))
+    );
+
+    if (withGrid.length) {
+      const grouped = new Map();
+      withGrid.forEach(player => {
+        const [row, column] = player.grid.split(":").map(Number);
+        if (!grouped.has(row)) grouped.set(row, []);
+        grouped.get(row).push({ player, column });
+      });
+      rows = [...grouped.entries()]
+        .sort((a, b) => b[0] - a[0])
+        .map(([, players]) => players
+          .sort((a, b) => a.column - b.column)
+          .map(item => item.player));
+    } else {
+      const order = ["F", "M", "D", "G"];
+      rows = order.map(position =>
+        startingXI
+          .filter(player => String(player.position || "").toUpperCase() === position)
+          .sort((a, b) => Number(a.number || 99) - Number(b.number || 99))
+      ).filter(row => row.length);
+      if (!rows.length && startingXI.length) rows = [startingXI];
+    }
+
+    document.getElementById("dayGamePitchPlayers").innerHTML =
+      rows.length
+        ? rows.map(row => `
+            <div class="player-row">
+              ${row.map(player => `
+                <div class="day-game-pitch-player">
+                  <span class="day-game-pitch-number">${dayGameEscape(player.number ?? "—")}</span>
+                  <b>${dayGameEscape(player.name || "Jogador")}</b>
+                </div>
+              `).join("")}
+            </div>
+          `).join("")
+        : "<p class='small-muted'>A formação táctica não está disponível para este encontro.</p>";
+
+    // Lista todos os suplentes e identifica quem entrou em campo.
+    const enteredNames = new Set(changes.map(change =>
+      String(change.playerIn || "").trim().toLocaleLowerCase("pt-PT")
+    ));
+
+    document.getElementById("dayGameSubstitutes").innerHTML =
+      substitutes.length
+        ? substitutes.map(player => {
+            const entered = enteredNames.has(
+              String(player.name || "").trim().toLocaleLowerCase("pt-PT")
+            );
+            return `
+              <article class="day-game-rating-card ${entered ? "" : "day-game-unused"}">
+                <div class="day-game-rating-number">${dayGameEscape(player.number ?? "—")}</div>
+                <div class="day-game-rating-name">
+                  <b>${dayGameEscape(player.name || "Jogador")}</b>
+                  <small>${entered ? "Entrou durante o jogo" : "Não utilizado"}</small>
+                </div>
+              </article>
+            `;
+          }).join("")
+        : "<p class='small-muted'>Lista de suplentes não disponibilizada pela fonte.</p>";
+
+    // Substituições do Sporting, com minuto e jogadores envolvidos.
     document.getElementById("dayGameChanges").innerHTML =
       changes.length
-        ? changes.map(event => `
+        ? changes.map(change => `
             <div class="day-game-change">
-              <strong>${dayGameEscape(event.minute)}'</strong>
+              <strong>${dayGameEscape(change.minute ?? "—")}${change.extra ? `+${dayGameEscape(change.extra)}` : ""}'</strong>
               <span>
-                <b>↑ ${dayGameEscape(event.player)}</b>
-                <small>↓ ${dayGameEscape(event.player2 || "—")}</small>
+                <b>↑ ${dayGameEscape(change.playerIn || "Entrada não identificada")}</b>
+                <small>↓ ${dayGameEscape(change.playerOut || "Saída não identificada")}</small>
               </span>
             </div>
           `).join("")
-        : "<p class='small-muted'>Sem substituições registadas.</p>";
+        : "<p class='small-muted'>Sem substituições registadas para o Sporting.</p>";
 
-    
+    if (!sporting) {
+      document.getElementById("dayGameFormationLabel").textContent =
+        "FORMAÇÃO TÁCTICA";
+      document.getElementById("dayGamePitchPlayers").innerHTML =
+        "<p class='small-muted'>Não foi possível identificar a ficha do Sporting neste encontro.</p>";
+    }
 
   } catch (error) {
     console.error("Erro Dia de Jogo:", error);
-
     status.hidden = false;
     content.hidden = true;
     status.innerHTML = `
@@ -1284,6 +1271,5 @@ async function loadDayGame() {
     `;
   }
 }
-
 loadDayGame();
 
