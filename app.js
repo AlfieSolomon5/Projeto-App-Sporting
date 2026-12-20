@@ -1177,7 +1177,7 @@ async function loadDayGame() {
     // Organiza os jogadores pelas coordenadas da formação; usa posições como alternativa.
     let rows = [];
     const withGrid = startingXI.filter(player =>
-      /^\\d+:\\d+$/.test(String(player.grid || ""))
+      /^\d+:\d+$/.test(String(player.grid || ""))
     );
 
     if (withGrid.length) {
