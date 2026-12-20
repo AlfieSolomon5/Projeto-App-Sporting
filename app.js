@@ -955,10 +955,10 @@ async function loadSquad() {
 
     const players = result.data.players;
     const groups = [
-      { key: "Goalkeeper", label: "Guarda-redes" },
-      { key: "Defender", label: "Defesas" },
-      { key: "Midfielder", label: "Médios" },
-      { key: "Forward", label: "Avançados" }
+      { key: "Goalkeeper", label: "Guarda-redes", singular: "Guarda-redes" },
+      { key: "Defender", label: "Defesas", singular: "Defesa" },
+      { key: "Midfielder", label: "Médios", singular: "Médio" },
+      { key: "Forward", label: "Avançados", singular: "Avançado" }
     ];
 
     const existingCards = new Map();
@@ -1011,7 +1011,7 @@ async function loadSquad() {
           card.dataset.appearances = String(player.appearances ?? 0);
           card.querySelector(".player-number").textContent = jersey;
           card.querySelector(".player-info b").textContent = player.name || "Jogador";
-          card.querySelector(".player-info small").textContent = group.label.slice(0, -1) || group.label;
+          card.querySelector(".player-info small").textContent = group.singular;
 
           const image = card.querySelector(".player-photo img");
           if (image) image.alt = player.name || "Jogador do Sporting";
