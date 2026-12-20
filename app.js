@@ -951,6 +951,63 @@ document.addEventListener("visibilitychange", () => {
 // CARTÕES INTERATIVOS DO PLANTEL
 // ==========================================
 
+// Dados biográficos de referência da UEFA para a época 2026/27.
+// A idade é sempre calculada a partir da data de nascimento.
+const PLAYER_PROFILES = {
+  "1":  { name: "rui silva", nationality: "Portuguesa", birthDate: "1994-02-07" },
+  "30": { name: "kaique pereira", nationality: "Brasileira", birthDate: "2003-04-16" },
+  "41": { name: "diego callai", nationality: "Italiana", birthDate: "2004-07-18" },
+  "99": { name: "francisco silva", nationality: "Portuguesa", birthDate: "2005-11-20" },
+  "6":  { name: "zeno debast", nationality: "Belga", birthDate: "2003-10-24" },
+  "11": { name: "nuno santos", nationality: "Portuguesa", birthDate: "1995-02-13" },
+  "13": { name: "giorgos vagiannidis", nationality: "Grega", birthDate: "2001-09-12" },
+  "18": { name: "moncef zekri", nationality: "Belga", birthDate: "2008-09-20" },
+  "20": { name: "maximiliano araujo", nationality: "Uruguaia", birthDate: "2000-02-15" },
+  "22": { name: "ivan fresneda", nationality: "Espanhola", birthDate: "2004-09-28" },
+  "25": { name: "goncalo inacio", nationality: "Portuguesa", birthDate: "2001-08-25" },
+  "55": { name: "ibrahima ba", nationality: "Senegalesa", birthDate: "2005-05-26" },
+  "72": { name: "eduardo quaresma", nationality: "Portuguesa", birthDate: "2002-03-02" },
+  "4":  { name: "silas andersen", nationality: "Dinamarquesa", birthDate: "2004-06-13" },
+  "5":  { name: "sergi altimira", nationality: "Espanhola", birthDate: "2001-08-25" },
+  "8":  { name: "joao simoes", nationality: "Portuguesa", birthDate: "2007-01-06" },
+  "21": { name: "pedro lima", nationality: "Brasileira", birthDate: "2003-03-27" },
+  "77": { name: "issa doumbia", nationality: "Italiana", birthDate: "2003-10-16" },
+  "7":  { name: "fotis ioannidis", nationality: "Grega", birthDate: "2000-01-10" },
+  "9":  { name: "rafael nel", nationality: "Portuguesa", birthDate: "2005-04-03" },
+  "10": { name: "geny catamo", nationality: "Moçambicana", birthDate: "2001-01-26" },
+  "17": { name: "rodrigo zalazar", nationality: "Uruguaia", birthDate: "1999-08-12" },
+  "19": { name: "nestory irankunda", nationality: "Australiana", birthDate: "2006-02-09" },
+  "28": { name: "jesse derry", nationality: "Inglesa", birthDate: "2007-06-30" },
+  "31": { name: "luis guilherme", nationality: "Brasileira", birthDate: "2006-02-09" },
+  "58": { name: "flavio goncalves", nationality: "Portuguesa", birthDate: "2007-05-30" },
+  "97": { name: "luis suarez", nationality: "Colombiana", birthDate: "1997-12-02" }
+};
+
+function normalizePlayerName(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function getLocalPlayerProfile(number, name) {
+  const profile = PLAYER_PROFILES[String(number || "").trim()];
+  if (!profile || profile.name !== normalizePlayerName(name)) return null;
+  return profile;
+}
+
+function applyPlayerProfile(card, number, name, player = {}) {
+  const profile = getLocalPlayerProfile(number, name);
+
+  card.dataset.nationality = profile?.nationality || getPlayerText(
+    player.nationality || player.nationality_name || player.country
+  );
+  card.dataset.birthDate = profile?.birthDate || getPlayerBirthDate(player);
+  card.dataset.age = profile ? "" : getPlayerText(player.age);
+}
+
 function getPlayerText(value) {
   if (typeof value === "string" || typeof value === "number") {
     return String(value).trim();
@@ -1019,38 +1076,38 @@ function togglePlayerCard(card) {
     details = document.createElement("div");
     details.className = "player-details";
     details.id = card.getAttribute("aria-controls");
-
-    const nationality = card.dataset.nationality || "Não disponível";
-    const birthDate = card.dataset.birthDate || "";
-    const age = calculatePlayerAge(birthDate);
-    const suppliedAge = Number(card.dataset.age);
-    const ageText = age !== null
-      ? `${age} anos`
-      : (Number.isFinite(suppliedAge) && suppliedAge > 0 && suppliedAge < 70
-        ? `${suppliedAge} anos`
-        : "Não disponível");
-
-    const rows = [
-      ["Nacionalidade", nationality],
-      ["Idade", ageText]
-    ];
-
-    rows.forEach(([label, value]) => {
-      const row = document.createElement("div");
-      row.className = "player-detail-row";
-
-      const title = document.createElement("span");
-      title.textContent = label;
-
-      const text = document.createElement("strong");
-      text.textContent = value;
-
-      row.append(title, text);
-      details.appendChild(row);
-    });
-
     card.appendChild(details);
   }
+
+  // Reconstrói os detalhes ao abrir para nunca apresentar dados desatualizados.
+  details.textContent = "";
+
+  const nationality = card.dataset.nationality || "Não disponível";
+  const birthDate = card.dataset.birthDate || "";
+  const age = calculatePlayerAge(birthDate);
+  const suppliedAge = Number(card.dataset.age);
+  const ageText = age !== null
+    ? `${age} anos`
+    : (Number.isFinite(suppliedAge) && suppliedAge > 0 && suppliedAge < 70
+      ? `${suppliedAge} anos`
+      : "Não disponível");
+
+  [
+    ["Nacionalidade", nationality],
+    ["Idade", ageText]
+  ].forEach(([label, value]) => {
+    const row = document.createElement("div");
+    row.className = "player-detail-row";
+
+    const title = document.createElement("span");
+    title.textContent = label;
+
+    const text = document.createElement("strong");
+    text.textContent = value;
+
+    row.append(title, text);
+    details.appendChild(row);
+  });
 
   card.classList.add("is-expanded");
   card.setAttribute("aria-expanded", "true");
@@ -1064,6 +1121,8 @@ function setupPlayerCardInteractions() {
 
   panel.querySelectorAll(".player-card").forEach(card => {
     const number = card.querySelector(".player-number")?.textContent.trim() || "jogador";
+    const name = card.querySelector(".player-info b")?.textContent.trim() || "";
+    applyPlayerProfile(card, number, name);
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
     card.setAttribute("aria-expanded", "false");
@@ -1162,13 +1221,9 @@ async function loadSquad() {
 
           card.dataset.playerId = String(player.player_id || "");
           card.dataset.appearances = String(player.appearances ?? 0);
-          card.dataset.nationality = getPlayerText(
-            player.nationality || player.nationality_name || player.country
-          );
-          card.dataset.birthDate = getPlayerBirthDate(player);
-          card.dataset.age = getPlayerText(player.age);
           card.querySelector(".player-number").textContent = jersey;
           card.querySelector(".player-info b").textContent = player.name || "Jogador";
+          applyPlayerProfile(card, jersey, player.name || "Jogador", player);
           card.querySelector(".player-info small").textContent = group.singular;
           card.setAttribute("role", "button");
           card.setAttribute("tabindex", "0");
