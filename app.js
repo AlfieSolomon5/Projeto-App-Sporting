@@ -948,6 +948,149 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // ==========================================
+// CARTÕES INTERATIVOS DO PLANTEL
+// ==========================================
+
+function getPlayerText(value) {
+  if (typeof value === "string" || typeof value === "number") {
+    return String(value).trim();
+  }
+  if (value && typeof value === "object") {
+    return String(value.name || value.label || value.common_name || "").trim();
+  }
+  return "";
+}
+
+function getPlayerBirthDate(player) {
+  return getPlayerText(
+    player.date_of_birth || player.birth_date || player.dateOfBirth || player.dob
+  );
+}
+
+function calculatePlayerAge(value) {
+  if (!value) return null;
+
+  let year, month, day;
+  let match = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (match) {
+    year = Number(match[1]);
+    month = Number(match[2]);
+    day = Number(match[3]);
+  } else {
+    match = value.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
+    if (!match) return null;
+    day = Number(match[1]);
+    month = Number(match[2]);
+    year = Number(match[3]);
+  }
+
+  const birth = new Date(year, month - 1, day);
+  if (
+    birth.getFullYear() !== year ||
+    birth.getMonth() !== month - 1 ||
+    birth.getDate() !== day
+  ) return null;
+
+  const today = new Date();
+  let age = today.getFullYear() - year;
+  if (
+    today.getMonth() < month - 1 ||
+    (today.getMonth() === month - 1 && today.getDate() < day)
+  ) age--;
+
+  return age >= 15 && age <= 60 ? age : null;
+}
+
+function togglePlayerCard(card) {
+  const panel = document.getElementById("equipa");
+  if (!panel || !card) return;
+
+  const shouldOpen = !card.classList.contains("is-expanded");
+
+  panel.querySelectorAll(".player-card.is-expanded").forEach(openCard => {
+    openCard.classList.remove("is-expanded");
+    openCard.setAttribute("aria-expanded", "false");
+  });
+
+  if (!shouldOpen) return;
+
+  let details = card.querySelector(".player-details");
+  if (!details) {
+    details = document.createElement("div");
+    details.className = "player-details";
+    details.id = card.getAttribute("aria-controls");
+
+    const nationality = card.dataset.nationality || "Não disponível";
+    const birthDate = card.dataset.birthDate || "";
+    const age = calculatePlayerAge(birthDate);
+    const suppliedAge = Number(card.dataset.age);
+    const ageText = age !== null
+      ? `${age} anos`
+      : (Number.isFinite(suppliedAge) && suppliedAge > 0 && suppliedAge < 70
+        ? `${suppliedAge} anos`
+        : "Não disponível");
+
+    const rows = [
+      ["Nacionalidade", nationality],
+      ["Idade", ageText]
+    ];
+
+    rows.forEach(([label, value]) => {
+      const row = document.createElement("div");
+      row.className = "player-detail-row";
+
+      const title = document.createElement("span");
+      title.textContent = label;
+
+      const text = document.createElement("strong");
+      text.textContent = value;
+
+      row.append(title, text);
+      details.appendChild(row);
+    });
+
+    card.appendChild(details);
+  }
+
+  card.classList.add("is-expanded");
+  card.setAttribute("aria-expanded", "true");
+}
+
+function setupPlayerCardInteractions() {
+  const panel = document.getElementById("equipa");
+  if (!panel || panel.dataset.interactionsReady === "true") return;
+
+  panel.dataset.interactionsReady = "true";
+
+  panel.querySelectorAll(".player-card").forEach(card => {
+    const number = card.querySelector(".player-number")?.textContent.trim() || "jogador";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-expanded", "false");
+    card.setAttribute("aria-controls", `player-details-${number}`);
+    card.setAttribute(
+      "aria-label",
+      `Ver detalhes de ${card.querySelector(".player-info b")?.textContent.trim() || "jogador"}`
+    );
+  });
+
+  panel.addEventListener("click", event => {
+    const card = event.target.closest(".player-card");
+    if (!card || !panel.contains(card)) return;
+    if (event.target.closest("a, button, input, select, textarea")) return;
+    togglePlayerCard(card);
+  });
+
+  panel.addEventListener("keydown", event => {
+    const card = event.target.closest(".player-card");
+    if (!card || !panel.contains(card)) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    togglePlayerCard(card);
+  });
+}
+
+// ==========================================
 // PLANTEL — STRIKERAPI
 // ==========================================
 
@@ -1019,9 +1162,19 @@ async function loadSquad() {
 
           card.dataset.playerId = String(player.player_id || "");
           card.dataset.appearances = String(player.appearances ?? 0);
+          card.dataset.nationality = getPlayerText(
+            player.nationality || player.nationality_name || player.country
+          );
+          card.dataset.birthDate = getPlayerBirthDate(player);
+          card.dataset.age = getPlayerText(player.age);
           card.querySelector(".player-number").textContent = jersey;
           card.querySelector(".player-info b").textContent = player.name || "Jogador";
           card.querySelector(".player-info small").textContent = group.singular;
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("aria-expanded", card.classList.contains("is-expanded") ? "true" : "false");
+          card.setAttribute("aria-controls", `player-details-${jersey}`);
+          card.setAttribute("aria-label", `Ver detalhes de ${player.name || "jogador"}`);
 
           const image = card.querySelector(".player-photo img");
           if (image) image.alt = player.name || "Jogador do Sporting";
@@ -1044,6 +1197,7 @@ async function loadSquad() {
   }
 }
 
+setupPlayerCardInteractions();
 loadSquad();
 
 // ==========================================
