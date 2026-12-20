@@ -799,16 +799,37 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   });
 }
 
+// Impede que a mesma atualização seja executada em simultâneo.
+function preventOverlap(task) {
+  let running = false;
+
+  return async function (...args) {
+    if (running) return;
+
+    running = true;
+    try {
+      return await task.apply(this, args);
+    } finally {
+      running = false;
+    }
+  };
+}
+
+const safeLoadFixtures = preventOverlap(loadFixtures);
+const safeLoadLiveScores = preventOverlap(loadLiveScores);
+const safeLoadRecentResults = preventOverlap(loadRecentResults);
+const safeLoadStandings = preventOverlap(loadStandings);
+
 // Carregamento inicial
-loadFixtures();
-loadLiveScores();
-loadRecentResults();
-loadStandings();
+safeLoadFixtures();
+safeLoadLiveScores();
+safeLoadRecentResults();
+safeLoadStandings();
 
 // Atualizações automáticas
-setInterval(loadLiveScores, 300000);
-setInterval(loadFixtures, 900000);
-setInterval(loadRecentResults, 900000);
+setInterval(safeLoadLiveScores, 300000);
+setInterval(safeLoadFixtures, 900000);
+setInterval(safeLoadRecentResults, 900000);
 // NOTÍCIAS DO SPORTING CP
 
 async function loadNews() {
@@ -874,14 +895,16 @@ async function loadNews() {
   }
 }
 
+const safeLoadNews = preventOverlap(loadNews);
+
 // Botão de atualização manual
-document.getElementById("refreshNews")?.addEventListener("click", loadNews);
+document.getElementById("refreshNews")?.addEventListener("click", safeLoadNews);
 
 // Carregamento inicial
-loadNews();
+safeLoadNews();
 
 // Atualização automática a cada 15 minutos
-setInterval(loadNews, 1800000);
+setInterval(safeLoadNews, 1800000);
 
 // ==========================================
 // DIA DE JOGO — STRIKERAPI
