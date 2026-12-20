@@ -806,9 +806,9 @@ loadRecentResults();
 loadStandings();
 
 // Atualizações automáticas
-setInterval(loadLiveScores, 60000);
-setInterval(loadFixtures, 300000);
-setInterval(loadRecentResults, 300000);
+setInterval(loadLiveScores, 300000);
+setInterval(loadFixtures, 900000);
+setInterval(loadRecentResults, 900000);
 // NOTÍCIAS DO SPORTING CP
 
 async function loadNews() {
@@ -820,7 +820,7 @@ async function loadNews() {
   status.textContent = "A atualizar notícias...";
 
   try {
-    const response = await fetch(`/api/news?t=${Date.now()}`);
+    const response = await fetch("/api/news");
 
     if (!response.ok) {
       throw new Error("Erro ao carregar notícias");
@@ -881,7 +881,7 @@ document.getElementById("refreshNews")?.addEventListener("click", loadNews);
 loadNews();
 
 // Atualização automática a cada 15 minutos
-setInterval(loadNews, 900000);
+setInterval(loadNews, 1800000);
 
 // ==========================================
 // DIA DE JOGO — STRIKERAPI
