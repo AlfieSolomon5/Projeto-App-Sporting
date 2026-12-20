@@ -867,23 +867,38 @@ async function loadNews() {
       const description = document.createElement("p");
       description.textContent = item.description || "";
 
-      const link = document.createElement("a");
-      link.href = item.link;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Ler notícia";
+      // Só permite ligações HTTP(S) provenientes do feed.
+      function safeNewsUrl(value) {
+        try {
+          const url = new URL(value);
+          return ["https:", "http:"].includes(url.protocol) ? url.href : null;
+        } catch {
+          return null;
+        }
+      }
 
-      const imageUrl = item.image || item.thumbnail;
+      const linkUrl = safeNewsUrl(item.link);
+      const imageUrl = safeNewsUrl(item.image || item.thumbnail);
 
       if (imageUrl) {
         const image = document.createElement("img");
         image.src = imageUrl;
         image.alt = item.title || "Notícia do Sporting";
         image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
         card.appendChild(image);
       }
 
-      card.append(title, description, link);
+      card.append(title, description);
+
+      if (linkUrl) {
+        const link = document.createElement("a");
+        link.href = linkUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Ler notícia";
+        card.appendChild(link);
+      }
       list.appendChild(card);
     });
 
