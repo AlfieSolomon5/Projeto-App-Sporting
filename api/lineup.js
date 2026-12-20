@@ -47,20 +47,26 @@ async function getLastFixture() {
 
 
 function normalizeTeam(lineup, players, fixtureTeam) {
-  const teamPlayers = players?.players || [];
+  const playerStats = new Map(
+    (players?.players || []).map(item => [
+      String(item.player?.id || ""),
+      item.statistics?.[0] || {}
+    ])
+  );
 
   function normalizePlayer(item, isStarter) {
-    const stats = item.statistics?.[0] || {};
+    const player = item.player || {};
+    const stats = playerStats.get(String(player.id || "")) || {};
 
     return {
-      id: item.player?.id || null,
-      name: item.player?.name || "Jogador",
-      number: item.player?.number ?? null,
-      position: item.player?.pos || "",
-      photo: item.player?.photo || null,
-      rating: stats.games?.rating
-        ? Number(stats.games.rating)
-        : null,
+      id: player.id || null,
+      name: player.name || "Jogador",
+      number: player.number ?? null,
+      position: player.pos || "",
+      grid: player.grid || null,
+      photo: player.photo || null,
+      minutes: stats.games?.minutes ?? 0,
+      rating: stats.games?.rating ? Number(stats.games.rating) : null,
       captain: Boolean(stats.games?.captain),
       starter: isStarter
     };
@@ -137,6 +143,7 @@ module.exports = async function handler(req, res) {
       .filter(event => event.type === "subst")
       .map(event => ({
         team: event.team?.name || "",
+        teamId: event.team?.id || null,
         minute: event.time?.elapsed ?? null,
         extra: event.time?.extra ?? null,
         playerOut: event.player?.name || "",
@@ -149,6 +156,7 @@ module.exports = async function handler(req, res) {
         id: fixtureId,
         date: fixture.fixture.date,
         status: fixture.fixture.status?.long,
+        competition: fixture.league?.name || "Competição",
         home: fixture.teams?.home,
         away: fixture.teams?.away,
         goals: fixture.goals
