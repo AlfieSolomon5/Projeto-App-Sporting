@@ -13,7 +13,7 @@ async function apiRequest(path) {
 
   if (!response.ok || Object.keys(result.errors || {}).length) {
     throw new Error(
-      JSON.stringify(result.errors || `Erro da API (${response.status})`)
+      `Pedido ${path}: ${JSON.stringify(result.errors || `Erro da API (${response.status})`)}`
     );
   }
 
