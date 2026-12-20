@@ -462,8 +462,9 @@ async function loadLiveScores() {
       const home = match.home || {};
       const away = match.away || {};
 
-      const homeScore = match.homeScore?.current ?? 0;
-      const awayScore = match.awayScore?.current ?? 0;
+      // Nunca apresentar 0-0 por defeito quando a fonte não fornece o resultado.
+      const homeScore = match.homeScore?.current ?? "—";
+      const awayScore = match.awayScore?.current ?? "—";
 
       const statusText = match.status?.phase === "break"
         ? "Intervalo"
@@ -513,6 +514,13 @@ async function loadLiveScores() {
       details.textContent = `🔴 ${statusText}`;
 
       card.append(competition, scoreline, details);
+
+      if (homeScore === "—" || awayScore === "—") {
+        const scoreNote = document.createElement("small");
+        scoreNote.className = "small-muted";
+        scoreNote.textContent = "Resultado momentâneo não disponibilizado pela fonte.";
+        card.appendChild(scoreNote);
+      }
 
       if (homeRed || awayRed) {
         const cards = document.createElement("p");
