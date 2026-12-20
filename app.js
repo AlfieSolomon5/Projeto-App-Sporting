@@ -826,10 +826,15 @@ safeLoadLiveScores();
 safeLoadRecentResults();
 safeLoadStandings();
 
+// Suspende atualizações periódicas enquanto a PWA está em segundo plano.
+function refreshOnlyWhenVisible(task) {
+  if (!document.hidden) task();
+}
+
 // Atualizações automáticas
-setInterval(safeLoadLiveScores, 300000);
-setInterval(safeLoadFixtures, 900000);
-setInterval(safeLoadRecentResults, 900000);
+setInterval(() => refreshOnlyWhenVisible(safeLoadLiveScores), 300000);
+setInterval(() => refreshOnlyWhenVisible(safeLoadFixtures), 900000);
+setInterval(() => refreshOnlyWhenVisible(safeLoadRecentResults), 900000);
 // NOTÍCIAS DO SPORTING CP
 
 async function loadNews() {
@@ -918,8 +923,19 @@ document.getElementById("refreshNews")?.addEventListener("click", safeLoadNews);
 // Carregamento inicial
 safeLoadNews();
 
-// Atualização automática a cada 15 minutos
-setInterval(safeLoadNews, 1800000);
+// Atualização automática a cada 30 minutos, apenas com a app visível.
+setInterval(() => refreshOnlyWhenVisible(safeLoadNews), 1800000);
+
+// Ao regressar à app, atualiza os dados sem esperar pelo próximo intervalo.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+
+  safeLoadLiveScores();
+  safeLoadFixtures();
+  safeLoadRecentResults();
+  safeLoadStandings();
+  safeLoadNews();
+});
 
 // ==========================================
 // DIA DE JOGO — STRIKERAPI
