@@ -3287,10 +3287,11 @@ img {
   display: grid;
   min-width: 0;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
   gap: 9px;
   margin: 13px 0 0;
-  padding: 12px 0 0;
+  padding: 12px 7px 0;
   border-top: 1px solid rgba(6, 59, 42, .12);
   animation: playerDetailsIn .2s ease both;
 }
@@ -3300,7 +3301,10 @@ img {
   align-items: flex-start;
   justify-content: space-between;
   min-width: 0;
-  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: 8px;
   font-size: 11px;
   line-height: 1.4;
 }
@@ -3312,12 +3316,14 @@ img {
 }
 
 #equipa .player-detail-row strong {
-  flex: 0 1 62%;
+  flex: 1 1 55%;
   min-width: 0;
+  max-width: 65%;
   color: #063b2a;
   font-size: 11px;
   font-weight: 800;
   text-align: right;
+  white-space: normal;
   overflow-wrap: anywhere;
   word-break: normal;
 }
