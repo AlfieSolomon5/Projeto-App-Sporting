@@ -3264,6 +3264,65 @@ img {
   white-space: nowrap;
 }
 
+
+/* CARTÕES INTERATIVOS — DETALHES DO JOGADOR */
+
+#equipa .player-card {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow .22s ease, border-color .22s ease;
+}
+
+#equipa .player-card:focus-visible {
+  outline: 3px solid rgba(197, 164, 94, .8);
+  outline-offset: 3px;
+}
+
+#equipa .player-card.is-expanded {
+  border-color: rgba(197, 164, 94, .85);
+  box-shadow: 0 10px 26px rgba(0, 55, 36, .15);
+}
+
+#equipa .player-details {
+  display: grid;
+  gap: 9px;
+  margin: 13px 12px 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(6, 59, 42, .12);
+  animation: playerDetailsIn .2s ease both;
+}
+
+#equipa .player-detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+#equipa .player-detail-row span {
+  color: #77847c;
+}
+
+#equipa .player-detail-row strong {
+  color: #063b2a;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: right;
+}
+
+@keyframes playerDetailsIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #equipa .player-details {
+    animation: none;
+  }
+}
+
 /* NAVEGAÇÃO — TIPOGRAFIA PREMIUM */
 
 .tabs .tab {
