@@ -24,7 +24,7 @@ async function apiRequest(path) {
 async function getLastFixture() {
   // O plano gratuito da API-Football só permite épocas até 2024.
   // Consultamos a época mais recente acessível para evitar o erro de plano.
-  const accessibleSeason = 2024;
+  const accessibleSeason = 2023;
   const fixtures = await apiRequest(
     `/fixtures?team=${SPORTING_ID}&season=${accessibleSeason}&last=20`
   );
