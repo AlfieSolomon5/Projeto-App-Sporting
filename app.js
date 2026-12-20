@@ -1122,7 +1122,10 @@ async function loadDayGame() {
     const result = await response.json();
 
     if (!response.ok || !result.available || !result.fixture) {
-      throw new Error(result.error || result.message || result.details || "Ficha do jogo indisponível.");
+      const reason = result.details
+        ? `${result.error || result.message || "Erro ao consultar a ficha"} · ${result.details}`
+        : (result.error || result.message || "Ficha do jogo indisponível.");
+      throw new Error(reason);
     }
 
     const fixture = result.fixture;
