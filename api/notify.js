@@ -52,7 +52,8 @@ async function getMatches() {
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
-  if (!process.env.CRON_SECRET || req.query.secret !== process.env.CRON_SECRET) {
+  const authorization = req.headers?.authorization || req.headers?.Authorization;
+  if (!process.env.CRON_SECRET || authorization !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: "Não autorizado." });
   }
 
