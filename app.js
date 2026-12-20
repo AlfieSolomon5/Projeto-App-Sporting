@@ -132,6 +132,16 @@ async function enableNotifications() {
 document.getElementById("notifyBtn")?.addEventListener("click", enableNotifications);
 document.getElementById("quickNotify")?.addEventListener("click", enableNotifications);
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
 function formatDate(dateString) {
   const date = new Date(dateString);
   const options = { timeZone: "Europe/Lisbon" };
@@ -313,14 +323,14 @@ async function loadFixtures() {
 
       matchCard.innerHTML = `
         <div class="match-meta">
-          <span>${dayGameEscape(f.league?.name || "FUTEBOL")}</span>
+          <span>${escapeHTML(f.league?.name || "FUTEBOL")}</span>
           <span>PRÓXIMO ENCONTRO</span>
         </div>
 
         <div class="scoreline">
           <div class="club">
             <div class="club-badge ${homeClass}" id="featuredHomeBadge"></div>
-            <strong>${dayGameEscape(f.home?.name || "Casa")}</strong>
+            <strong>${escapeHTML(f.home?.name || "Casa")}</strong>
           </div>
 
           <div class="score">
@@ -330,7 +340,7 @@ async function loadFixtures() {
 
           <div class="club">
             <div class="club-badge ${awayClass}" id="featuredAwayBadge"></div>
-            <strong>${dayGameEscape(f.away?.name || "Visitante")}</strong>
+            <strong>${escapeHTML(f.away?.name || "Visitante")}</strong>
           </div>
         </div>
 
@@ -704,17 +714,17 @@ async function loadStandings() {
 
                 return `
                   <tr class="${sporting ? "sporting-row" : ""}">
-                    <td class="position-cell">${dayGameEscape(team.position ?? "—")}</td>
+                    <td class="position-cell">${escapeHTML(team.position ?? "—")}</td>
                     <td class="club-cell">
-                      <span class="standing-crest" data-team-id="${dayGameEscape(team.team?.id ?? "")}"></span>
-                      <span>${dayGameEscape(team.team?.name || "—")}</span>
+                      <span class="standing-crest" data-team-id="${escapeHTML(team.team?.id ?? "")}"></span>
+                      <span>${escapeHTML(team.team?.name || "—")}</span>
                     </td>
-                    <td>${dayGameEscape(team.played ?? 0)}</td>
-                    <td>${dayGameEscape(team.wins ?? 0)}</td>
-                    <td>${dayGameEscape(team.draws ?? 0)}</td>
-                    <td>${dayGameEscape(team.losses ?? 0)}</td>
-                    <td>${dayGameEscape(team.scoresFor ?? 0)}-${dayGameEscape(team.scoresAgainst ?? 0)}</td>
-                    <td class="points-cell">${dayGameEscape(team.points ?? 0)}</td>
+                    <td>${escapeHTML(team.played ?? 0)}</td>
+                    <td>${escapeHTML(team.wins ?? 0)}</td>
+                    <td>${escapeHTML(team.draws ?? 0)}</td>
+                    <td>${escapeHTML(team.losses ?? 0)}</td>
+                    <td>${escapeHTML(team.scoresFor ?? 0)}-${escapeHTML(team.scoresAgainst ?? 0)}</td>
+                    <td class="points-cell">${escapeHTML(team.points ?? 0)}</td>
                   </tr>
                 `;
               }).join("")}
@@ -740,7 +750,7 @@ async function loadStandings() {
 
       teams.forEach(team => {
         const crestContainer = panel.querySelector(
-          `.standing-crest[data-team-id="${dayGameEscape(team.team?.id ?? "")}"]`
+          `.standing-crest[data-team-id="${escapeHTML(team.team?.id ?? "")}"]`
         );
 
         if (crestContainer) {
