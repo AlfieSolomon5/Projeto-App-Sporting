@@ -1122,7 +1122,7 @@ async function loadDayGame() {
     const result = await response.json();
 
     if (!response.ok || !result.available || !result.fixture) {
-      throw new Error(result.error || result.message || "Ficha do jogo indisponível.");
+      throw new Error(result.error || result.message || result.details || "Ficha do jogo indisponível.");
     }
 
     const fixture = result.fixture;
@@ -1210,6 +1210,7 @@ async function loadDayGame() {
                 <div class="day-game-pitch-player">
                   <span class="day-game-pitch-number">${dayGameEscape(player.number ?? "—")}</span>
                   <b>${dayGameEscape(player.name || "Jogador")}</b>
+                  <small>${player.rating !== null && player.rating !== undefined ? Number(player.rating).toFixed(1) : "—"}</small>
                 </div>
               `).join("")}
             </div>
@@ -1233,6 +1234,10 @@ async function loadDayGame() {
                 <div class="day-game-rating-name">
                   <b>${dayGameEscape(player.name || "Jogador")}</b>
                   <small>${entered ? "Entrou durante o jogo" : "Não utilizado"}</small>
+                </div>
+                <div class="day-game-rating-value">
+                  <strong>${player.rating !== null && player.rating !== undefined ? Number(player.rating).toFixed(1) : "—"}</strong>
+                  <small>/ 10</small>
                 </div>
               </article>
             `;
