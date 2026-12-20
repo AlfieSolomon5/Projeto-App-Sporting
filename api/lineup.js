@@ -83,10 +83,8 @@ function normalizeTeam(lineup, players, fixtureTeam) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader(
-    "Cache-Control",
-    "s-maxage=3600, stale-while-revalidate=3600"
-  );
+  // Evita que a Vercel devolva erros antigos de época guardados em cache.
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
 
   if (req.method !== "GET") {
     return res.status(405).json({
