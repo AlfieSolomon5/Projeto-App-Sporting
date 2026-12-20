@@ -938,6 +938,105 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // ==========================================
+// PLANTEL — STRIKERAPI
+// ==========================================
+
+async function loadSquad() {
+  const panel = document.getElementById("equipa");
+  if (!panel) return;
+
+  try {
+    const response = await fetch("/api/striker-squad");
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !Array.isArray(result.data?.players)) {
+      throw new Error(result.error || "Plantel indisponível.");
+    }
+
+    const players = result.data.players;
+    const groups = [
+      { key: "Goalkeeper", label: "Guarda-redes" },
+      { key: "Defender", label: "Defesas" },
+      { key: "Midfielder", label: "Médios" },
+      { key: "Forward", label: "Avançados" }
+    ];
+
+    const existingCards = new Map();
+    panel.querySelectorAll(".squad-group .player-card").forEach(card => {
+      const number = card.querySelector(".player-number")?.textContent.trim();
+      if (number) existingCards.set(number, card);
+    });
+
+    groups.forEach(group => {
+      const section = [...panel.querySelectorAll(".squad-group")]
+        .find(item => item.querySelector("h3")?.textContent.trim() === group.label);
+      if (section) section.querySelector(".squad-grid").textContent = "";
+    });
+
+    groups.forEach(group => {
+      const section = [...panel.querySelectorAll(".squad-group")]
+        .find(item => item.querySelector("h3")?.textContent.trim() === group.label);
+      if (!section) return;
+
+      players
+        .filter(player => player.position === group.key)
+        .sort((a, b) => Number(a.jersey || 999) - Number(b.jersey || 999))
+        .forEach(player => {
+          const jersey = String(player.jersey || "—");
+          let card = existingCards.get(jersey);
+
+          if (!card) {
+            card = document.createElement("article");
+            card.className = "player-card";
+
+            const photo = document.createElement("div");
+            photo.className = "player-photo";
+            const initials = document.createElement("span");
+            initials.textContent = (player.name || "SCP")
+              .split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase();
+            photo.appendChild(initials);
+
+            const number = document.createElement("div");
+            number.className = "player-number";
+
+            const info = document.createElement("div");
+            info.className = "player-info";
+            const name = document.createElement("b");
+            const position = document.createElement("small");
+            info.append(name, position);
+            card.append(photo, number, info);
+          }
+
+          card.dataset.playerId = String(player.player_id || "");
+          card.dataset.appearances = String(player.appearances ?? 0);
+          card.querySelector(".player-number").textContent = jersey;
+          card.querySelector(".player-info b").textContent = player.name || "Jogador";
+          card.querySelector(".player-info small").textContent = group.label.slice(0, -1) || group.label;
+
+          const image = card.querySelector(".player-photo img");
+          if (image) image.alt = player.name || "Jogador do Sporting";
+
+          section.querySelector(".squad-grid").appendChild(card);
+          existingCards.delete(jersey);
+        });
+    });
+
+    const summary = panel.querySelector(":scope > .small-muted");
+    if (summary) {
+      const updated = result.data.updated_at
+        ? new Date(result.data.updated_at).toLocaleDateString("pt-PT")
+        : "";
+      summary.textContent = `${players.length} jogadores no plantel principal${updated ? ` · Dados atualizados em ${updated}` : ""}.`;
+    }
+  } catch (error) {
+    console.error("Erro ao carregar plantel:", error);
+    // Mantém a lista e as fotografias já existentes se a fonte estiver indisponível.
+  }
+}
+
+loadSquad();
+
+// ==========================================
 // DIA DE JOGO — STRIKERAPI
 // ==========================================
 
