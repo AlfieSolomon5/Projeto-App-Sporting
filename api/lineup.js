@@ -22,16 +22,9 @@ async function apiRequest(path) {
 
 
 async function getLastFixture() {
-  const today = new Date();
-  const from = new Date(today);
-
-  from.setDate(from.getDate() - 180);
-
-  const dateFrom = from.toISOString().slice(0, 10);
-  const dateTo = today.toISOString().slice(0, 10);
-
+  // "last" evita prender a ficha a uma época fixa e funciona entre épocas.
   const fixtures = await apiRequest(
-    `/fixtures?team=${SPORTING_ID}&season=2026&from=${dateFrom}&to=${dateTo}`
+    `/fixtures?team=${SPORTING_ID}&last=20`
   );
 
   const finished = fixtures
@@ -117,11 +110,26 @@ module.exports = async function handler(req, res) {
 
     const fixtureId = fixture.fixture.id;
 
-    const [lineups, playerStats, events] = await Promise.all([
+    // Uma falha nas estatísticas ou nos eventos não deve bloquear toda a ficha.
+    const [lineupsResult, playersResult, eventsResult] = await Promise.allSettled([
       apiRequest(`/fixtures/lineups?fixture=${fixtureId}`),
       apiRequest(`/fixtures/players?fixture=${fixtureId}`),
       apiRequest(`/fixtures/events?fixture=${fixtureId}`)
     ]);
+
+    const lineups = lineupsResult.status === "fulfilled" ? lineupsResult.value : [];
+    const playerStats = playersResult.status === "fulfilled" ? playersResult.value : [];
+    const events = eventsResult.status === "fulfilled" ? eventsResult.value : [];
+
+    if (lineupsResult.status === "rejected") {
+      console.error("API-Football lineups:", lineupsResult.reason);
+    }
+    if (playersResult.status === "rejected") {
+      console.error("API-Football player stats:", playersResult.reason);
+    }
+    if (eventsResult.status === "rejected") {
+      console.error("API-Football events:", eventsResult.reason);
+    }
 
     const homeLineup = lineups.find(
       item => item.team?.id === fixture.teams?.home?.id
