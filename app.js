@@ -313,14 +313,14 @@ async function loadFixtures() {
 
       matchCard.innerHTML = `
         <div class="match-meta">
-          <span>${f.league?.name || "FUTEBOL"}</span>
+          <span>${dayGameEscape(f.league?.name || "FUTEBOL")}</span>
           <span>PRÓXIMO ENCONTRO</span>
         </div>
 
         <div class="scoreline">
           <div class="club">
             <div class="club-badge ${homeClass}" id="featuredHomeBadge"></div>
-            <strong>${f.home?.name || "Casa"}</strong>
+            <strong>${dayGameEscape(f.home?.name || "Casa")}</strong>
           </div>
 
           <div class="score">
@@ -330,7 +330,7 @@ async function loadFixtures() {
 
           <div class="club">
             <div class="club-badge ${awayClass}" id="featuredAwayBadge"></div>
-            <strong>${f.away?.name || "Visitante"}</strong>
+            <strong>${dayGameEscape(f.away?.name || "Visitante")}</strong>
           </div>
         </div>
 
@@ -704,17 +704,17 @@ async function loadStandings() {
 
                 return `
                   <tr class="${sporting ? "sporting-row" : ""}">
-                    <td class="position-cell">${team.position ?? "—"}</td>
+                    <td class="position-cell">${dayGameEscape(team.position ?? "—")}</td>
                     <td class="club-cell">
-                      <span class="standing-crest" data-team-id="${team.team?.id ?? ""}"></span>
-                      <span>${team.team?.name || "—"}</span>
+                      <span class="standing-crest" data-team-id="${dayGameEscape(team.team?.id ?? "")}"></span>
+                      <span>${dayGameEscape(team.team?.name || "—")}</span>
                     </td>
-                    <td>${team.played ?? 0}</td>
-                    <td>${team.wins ?? 0}</td>
-                    <td>${team.draws ?? 0}</td>
-                    <td>${team.losses ?? 0}</td>
-                    <td>${team.scoresFor ?? 0}-${team.scoresAgainst ?? 0}</td>
-                    <td class="points-cell">${team.points ?? 0}</td>
+                    <td>${dayGameEscape(team.played ?? 0)}</td>
+                    <td>${dayGameEscape(team.wins ?? 0)}</td>
+                    <td>${dayGameEscape(team.draws ?? 0)}</td>
+                    <td>${dayGameEscape(team.losses ?? 0)}</td>
+                    <td>${dayGameEscape(team.scoresFor ?? 0)}-${dayGameEscape(team.scoresAgainst ?? 0)}</td>
+                    <td class="points-cell">${dayGameEscape(team.points ?? 0)}</td>
                   </tr>
                 `;
               }).join("")}
@@ -740,7 +740,7 @@ async function loadStandings() {
 
       teams.forEach(team => {
         const crestContainer = panel.querySelector(
-          `.standing-crest[data-team-id="${team.team?.id ?? ""}"]`
+          `.standing-crest[data-team-id="${dayGameEscape(team.team?.id ?? "")}"]`
         );
 
         if (crestContainer) {
