@@ -3535,3 +3535,180 @@ img {
     gap: 20px;
   }
 }
+
+/* =========================================
+   DESKTOP — ECRÃ JOGOS (>= 768px)
+   Mantém integralmente o layout mobile.
+   ========================================= */
+@media (min-width: 768px) {
+  #jogos.active {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 8px;
+    align-items: start;
+  }
+
+  #jogos > .section-heading,
+  #jogos > .filter-row,
+  #jogos > #sporting-live-section,
+  #jogos > .empty-state,
+  #jogos > .list-card,
+  #jogos > #sporting-recent-section {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  #jogos > .section-heading {
+    margin-top: 24px;
+    margin-bottom: 12px;
+  }
+
+  #jogos > .filter-row {
+    gap: 10px;
+    margin: 8px 0 20px;
+    padding: 5px 0;
+  }
+
+  #jogos .filter {
+    min-height: 40px;
+    padding: 10px 19px;
+    font-size: 12px;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+
+  #jogos .filter:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 13px rgba(0, 61, 42, .09);
+  }
+
+  #jogos > .list-card:not(.live-match-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  #jogos > .list-card:not(.live-match-card) > .fixture {
+    min-width: 0;
+    min-height: 104px;
+    margin: 0;
+    padding: 17px;
+    gap: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    box-shadow: 0 6px 18px rgba(0, 61, 42, .055);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+
+  #jogos > .list-card:not(.live-match-card) > .fixture + .fixture {
+    border-top: 1px solid var(--line);
+  }
+
+  #jogos > .list-card:not(.live-match-card) > .fixture:hover {
+    transform: translateY(-2px);
+    border-color: rgba(197, 161, 90, .65);
+    box-shadow: 0 10px 22px rgba(0, 61, 42, .09);
+  }
+
+  #jogos .fixture-info {
+    overflow-wrap: anywhere;
+  }
+
+  #jogos .fixture-info b {
+    font-size: 13px;
+  }
+
+  #jogos .fixture-info small {
+    font-size: 11px;
+  }
+
+  #jogos > #sporting-live-section {
+    margin-bottom: 16px !important;
+  }
+
+  #jogos .live-match-card {
+    max-width: 760px;
+    margin: 0 auto 16px;
+    padding: 25px 34px;
+    border-radius: 20px;
+  }
+
+  #jogos .live-scoreline {
+    gap: 28px;
+    margin: 25px 0;
+  }
+
+  #jogos .live-team strong {
+    font-size: 14px;
+  }
+
+  #jogos .live-team .team-crest {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+
+  #jogos .live-score {
+    font-size: 36px;
+  }
+
+  #jogos > #sporting-recent-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px !important;
+  }
+
+  #jogos > #sporting-recent-section > .section-heading {
+    grid-column: 1 / -1;
+    margin: 0 2px 6px;
+  }
+
+  #jogos .recent-result {
+    min-width: 0;
+    min-height: 94px;
+    margin: 0;
+    padding: 14px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+
+  #jogos .recent-result .fixture-info {
+    min-width: 0;
+  }
+
+  #jogos .recent-result .result-team {
+    min-width: 0;
+    font-size: 11px;
+  }
+
+  #jogos .recent-result .result-score {
+    font-size: 18px;
+  }
+
+  #jogos .recent-result > .status {
+    white-space: nowrap;
+  }
+
+  #jogos > .empty-state {
+    padding: 42px 28px;
+  }
+}
+
+@media (min-width: 1100px) {
+  #jogos > .list-card:not(.live-match-card),
+  #jogos > #sporting-recent-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  #jogos .live-match-card {
+    padding: 30px 42px;
+  }
+}
+
